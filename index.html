@@ -3,9 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LaTeX Studio — Editor Interactivo</title>
+  <title>LaTeX Studio v8 — Editor Interactivo</title>
 
   <!--
+    =========================================================================
+    REGISTRO DE CAMBIOS (v8)
+    =========================================================================
+    - Drag & Drop solo desde el ícono de agarre (⋮⋮) para priorizar selección
+      de texto dentro de los bloques.
+    - Opciones de gráficos se cierran automáticamente al hacer clic fuera del
+      bloque del gráfico.
+    - Tablas: botones "+" entre filas (borde izquierdo) y entre columnas
+      (borde superior) para insertar en cualquier posición.
+    - Fusión y división de celdas (colspan/rowspan) compatible con JSON previo:
+      * Botones "Fusionar →", "Fusionar ↓" y "Separar" sobre la celda activa.
+      * Selección múltiple con Ctrl+Clic + botón "Fusionar sel.".
+      * Exportación .tex con \multicolumn y \multirow (agrega \usepackage{multirow}).
+    - Selección múltiple con Ctrl+Clic para CUALQUIER tipo de bloque con barra
+      de acciones en lote (Subir, Bajar, Duplicar, Eliminar, Limpiar).
     =========================================================================
     REGISTRO DE CAMBIOS (v7)
     =========================================================================
@@ -111,10 +126,13 @@
        ===================================================================== */
     :root {
       --workspace-bg: #dce3ec;
+      --workspace-grad: linear-gradient(135deg, #f4f5f7 0%, #e5e8ed 50%, #d8dde4 100%);
       --panel-bg: rgba(255, 255, 255, 0.92);
       --panel-inner: #f1f5f9;
       --panel-text: #18181b;
       --panel-muted: #64748b;
+      --accent-color: #18181b;
+      --accent-contrast: #ffffff;
       --paper-font: 'Georgia', 'Times New Roman', serif;
       --paper-line-height: 1.6;
       --page-width: 8.5in;
@@ -130,7 +148,8 @@
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--workspace-bg);
+      background: var(--workspace-grad, var(--workspace-bg));
+      background-attachment: fixed;
       color: #09090b;
       margin: 0;
       overflow: hidden;
@@ -540,6 +559,100 @@
       min-height: 1.4em;
     }
 
+    /* Selección múltiple de bloques con Ctrl+Clic */
+    .doc-block.block-selected {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+      background-color: rgba(37, 99, 235, 0.05) !important;
+    }
+
+    /* Celdas seleccionadas con Ctrl+Clic y botones + en tablas */
+    .doc-table th.cell-selected,
+    .doc-table td.cell-selected {
+      background-color: #dbeafe !important;
+      outline: 2px solid #2563eb;
+      outline-offset: -2px;
+    }
+    .doc-table th.cell-active,
+    .doc-table td.cell-active {
+      outline: 1.5px solid #18181b;
+      outline-offset: -1px;
+    }
+    .table-grid-wrap {
+      position: relative;
+      padding-left: 18px;
+      padding-top: 18px;
+    }
+    .table-col-inserters {
+      position: absolute;
+      top: 0;
+      left: 18px;
+      right: 0;
+      height: 18px;
+      display: flex;
+      pointer-events: none;
+    }
+    .table-row-inserters {
+      position: absolute;
+      top: 18px;
+      left: 0;
+      bottom: 0;
+      width: 18px;
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+    }
+    .tbl-plus-btn {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #18181b;
+      color: #fff;
+      border: none;
+      font-size: 10px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      pointer-events: auto;
+      z-index: 20;
+      padding: 0;
+    }
+    .table-grid-wrap:hover .tbl-plus-btn {
+      opacity: 0.35;
+    }
+    .tbl-plus-btn:hover {
+      opacity: 1 !important;
+      transform: scale(1.18);
+    }
+    body.preview-mode .tbl-plus-btn,
+    body.preview-mode .table-col-inserters,
+    body.preview-mode .table-row-inserters,
+    body.preview-mode #multiBlockBar {
+      display: none !important;
+    }
+    @media print {
+      .tbl-plus-btn,
+      .table-col-inserters,
+      .table-row-inserters,
+      #multiBlockBar {
+        display: none !important;
+      }
+      .doc-block.block-selected {
+        outline: none !important;
+        background: transparent !important;
+      }
+      .doc-table th.cell-selected,
+      .doc-table td.cell-selected {
+        background: #fff !important;
+        outline: none !important;
+      }
+    }
+
     /* Tablas en la hoja (blanco y negro estricto) */
     .doc-table {
       width: 100%;
@@ -600,6 +713,134 @@
     body.dark-mode .ribbon-btn.active,
     body.dark-mode .sidebar-tab.active-tab { background-color: #f1f5f9; color: #0f172a; }
     body.dark-mode .soft-input { background-color: #1e293b; color: #f1f5f9; border-color: rgba(255, 255, 255, 0.1); }
+
+
+    /* =====================================================================
+       TEMAS DE COLOR CON DEGRADADOS SUTILES (MODO CLARO Y OSCURO)
+       ===================================================================== */
+    body[data-theme="mono"] {
+      --workspace-grad: linear-gradient(135deg, #f4f5f7 0%, #e5e8ed 50%, #d8dde4 100%);
+      --panel-bg: rgba(255, 255, 255, 0.92);
+      --panel-inner: #f1f5f9;
+      --panel-text: #18181b;
+      --panel-muted: #64748b;
+    }
+    body.dark-mode[data-theme="mono"] {
+      --workspace-grad: linear-gradient(135deg, #0b1120 0%, #111827 50%, #1e293b 100%);
+      --panel-bg: rgba(30, 41, 59, 0.92);
+      --panel-inner: #0f172a;
+      --panel-text: #f1f5f9;
+      --panel-muted: #94a3b8;
+    }
+
+    body[data-theme="blue"] {
+      --workspace-grad: linear-gradient(135deg, #eff6ff 0%, #dbeafe 55%, #cddff8 100%);
+      --panel-bg: rgba(248, 251, 255, 0.92);
+      --panel-inner: #e7f0fd;
+      --panel-text: #0f2544;
+      --panel-muted: #4b6a94;
+    }
+    body.dark-mode[data-theme="blue"] {
+      --workspace-grad: linear-gradient(135deg, #071324 0%, #0d213d 55%, #132e52 100%);
+      --panel-bg: rgba(17, 36, 64, 0.92);
+      --panel-inner: #0b192e;
+      --panel-text: #e8f1fc;
+      --panel-muted: #8fb0d8;
+    }
+
+    body[data-theme="orange"] {
+      --workspace-grad: linear-gradient(135deg, #fff7ed 0%, #ffedd5 55%, #f9dfc0 100%);
+      --panel-bg: rgba(255, 251, 245, 0.92);
+      --panel-inner: #fcede0;
+      --panel-text: #431c06;
+      --panel-muted: #8a5634;
+    }
+    body.dark-mode[data-theme="orange"] {
+      --workspace-grad: linear-gradient(135deg, #1f1108 0%, #331c0d 55%, #462612 100%);
+      --panel-bg: rgba(54, 30, 15, 0.92);
+      --panel-inner: #261409;
+      --panel-text: #ffedd5;
+      --panel-muted: #d6a27c;
+    }
+
+    body[data-theme="green"] {
+      --workspace-grad: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 55%, #c5f0d4 100%);
+      --panel-bg: rgba(245, 254, 248, 0.92);
+      --panel-inner: #e2f6ea;
+      --panel-text: #0b331d;
+      --panel-muted: #3e7556;
+    }
+    body.dark-mode[data-theme="green"] {
+      --workspace-grad: linear-gradient(135deg, #071b11 0%, #0d2b1c 55%, #133b27 100%);
+      --panel-bg: rgba(16, 46, 31, 0.92);
+      --panel-inner: #092115;
+      --panel-text: #dcfce7;
+      --panel-muted: #83c29e;
+    }
+
+    body[data-theme="yellow"] {
+      --workspace-grad: linear-gradient(135deg, #fefce8 0%, #fef9c3 55%, #f5eab0 100%);
+      --panel-bg: rgba(255, 253, 242, 0.92);
+      --panel-inner: #f8f2d0;
+      --panel-text: #3d3106;
+      --panel-muted: #7e6b29;
+    }
+    body.dark-mode[data-theme="yellow"] {
+      --workspace-grad: linear-gradient(135deg, #1d1806 0%, #2e260a 55%, #3f340e 100%);
+      --panel-bg: rgba(48, 40, 12, 0.92);
+      --panel-inner: #241d07;
+      --panel-text: #fef9c3;
+      --panel-muted: #cbb86f;
+    }
+
+    body[data-theme="purple"] {
+      --workspace-grad: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 55%, #e6d5fa 100%);
+      --panel-bg: rgba(252, 249, 255, 0.92);
+      --panel-inner: #eee3fa;
+      --panel-text: #2e104d;
+      --panel-muted: #6c4a8f;
+    }
+    body.dark-mode[data-theme="purple"] {
+      --workspace-grad: linear-gradient(135deg, #160a24 0%, #25113b 55%, #341852 100%);
+      --panel-bg: rgba(39, 19, 61, 0.92);
+      --panel-inner: #1d0d2e;
+      --panel-text: #f3e8ff;
+      --panel-muted: #b694d9;
+    }
+
+    .theme-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background-size: 120% 120%;
+      background-position: center;
+      display: block;
+      flex-shrink: 0;
+      padding: 0;
+      margin: 0;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .theme-swatch:hover { transform: scale(1.12); }
+    .theme-swatch.active-swatch {
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #18181b;
+    }
+    body.dark-mode .theme-swatch.active-swatch {
+      box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #ffffff;
+    }
+    .theme-swatch:hover { transform: scale(1.12); }
+    .theme-swatch.active-swatch {
+      border-color: #18181b;
+      box-shadow: 0 0 0 2px #ffffff inset;
+    }
+    body.dark-mode .theme-swatch.active-swatch {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px #0f172a inset;
+    }
 
     /* =====================================================================
        IMPRESIÓN / EXPORTACIÓN PDF LIMPIA
@@ -692,6 +933,27 @@
           <i class="fa-solid fa-play text-[10px]"></i><span class="hidden md:inline">Compilar</span>
         </button>
 
+        <div class="relative">
+          <button id="themeMenuBtn" onclick="toggleThemeMenu(event)" title="Personalizar tema de color"
+            class="icon-pill-btn h-8 w-8 p-0">
+            <i class="fa-solid fa-palette"></i>
+          </button>
+          <div id="themeMenuPopover" class="hidden absolute right-0 top-10 z-50 floating-shell bg-white p-3 w-56 space-y-2.5 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="text-[10px] font-bold uppercase tracking-wider opacity-60">Tema de color</div>
+            <div class="flex items-center justify-between gap-1.5">
+              <button type="button" class="theme-swatch" data-theme-swatch="mono" title="Blanco / Negro" style="background: linear-gradient(135deg, #f4f5f7, #9ca3af);" onclick="applyColorTheme('mono')"></button>
+              <button type="button" class="theme-swatch" data-theme-swatch="blue" title="Azul" style="background: linear-gradient(135deg, #dbeafe, #60a5fa);" onclick="applyColorTheme('blue')"></button>
+              <button type="button" class="theme-swatch" data-theme-swatch="orange" title="Naranja" style="background: linear-gradient(135deg, #ffedd5, #fb923c);" onclick="applyColorTheme('orange')"></button>
+              <button type="button" class="theme-swatch" data-theme-swatch="green" title="Verde" style="background: linear-gradient(135deg, #dcfce7, #4ade80);" onclick="applyColorTheme('green')"></button>
+              <button type="button" class="theme-swatch" data-theme-swatch="yellow" title="Amarillo" style="background: linear-gradient(135deg, #fef9c3, #facc15);" onclick="applyColorTheme('yellow')"></button>
+              <button type="button" class="theme-swatch" data-theme-swatch="purple" title="Morado" style="background: linear-gradient(135deg, #f3e8ff, #a855f7);" onclick="applyColorTheme('purple')"></button>
+            </div>
+            <button type="button" onclick="toggleDarkMode()" class="w-full py-1.5 px-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-[11px] font-semibold flex items-center justify-center gap-2 cursor-pointer">
+              <i id="darkModeMenuIcon" class="fa-solid fa-moon"></i><span id="darkModeMenuLabel">Modo oscuro</span>
+            </button>
+          </div>
+        </div>
+
         <button id="darkModeToggleBtn" onclick="toggleDarkMode()" title="Modo Noche (solo interfaz)"
           class="icon-pill-btn h-8 w-8 p-0">
           <i id="darkModeIcon" class="fa-solid fa-moon"></i>
@@ -781,7 +1043,7 @@
         <button class="sidebar-tab" data-tab="tab-citas"><i class="fa-solid fa-book block text-xs mb-0.5"></i>Citas</button>
       </div>
 
-      <div class="flex-1 overflow-y-auto custom-scroll space-y-3 pr-0.5">
+      <div class="flex-1 overflow-y-auto custom-scroll space-y-3 px-1 pb-16">
 
         <!-- TAB 1: ARCHIVO -->
         <div id="tab-archivo" class="sidebar-panel space-y-3">
@@ -1108,6 +1370,16 @@
     </div>
   </div>
 
+  <!-- Barra flotante de acciones para múltiples bloques seleccionados (Ctrl+Clic) -->
+  <div id="multiBlockBar" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 text-white rounded-full px-4 py-2 shadow-2xl flex items-center gap-2 text-xs font-medium">
+    <span id="multiBlockCount" class="font-semibold pr-2 border-r border-white/20">0 bloques</span>
+    <button type="button" onclick="moveSelectedBlocks(-1)" class="px-2 py-1 rounded-lg hover:bg-white/15 cursor-pointer" title="Subir seleccionados"><i class="fa-solid fa-arrow-up mr-1"></i>Subir</button>
+    <button type="button" onclick="moveSelectedBlocks(1)" class="px-2 py-1 rounded-lg hover:bg-white/15 cursor-pointer" title="Bajar seleccionados"><i class="fa-solid fa-arrow-down mr-1"></i>Bajar</button>
+    <button type="button" onclick="duplicateSelectedBlocks()" class="px-2 py-1 rounded-lg hover:bg-white/15 cursor-pointer" title="Duplicar seleccionados"><i class="fa-regular fa-clone mr-1"></i>Duplicar</button>
+    <button type="button" onclick="deleteSelectedBlocks()" class="px-2 py-1 rounded-lg hover:bg-rose-600 text-rose-200 hover:text-white cursor-pointer" title="Eliminar seleccionados"><i class="fa-solid fa-trash-can mr-1"></i>Eliminar</button>
+    <button type="button" onclick="clearBlockSelection()" class="px-2 py-1 rounded-lg hover:bg-white/15 cursor-pointer" title="Limpiar selección (Esc)"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
   <!-- Contenedor de Toasts -->
   <div id="toastContainer" class="fixed bottom-20 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -1119,6 +1391,7 @@
     const STORAGE_KEY_TEMPLATES = 'latex_studio_templates_v4';
     const STORAGE_KEY_DOC = 'latex_studio_current_doc_v4';
     const STORAGE_KEY_DARK = 'latex_studio_dark_mode_v4';
+    const STORAGE_KEY_THEME = 'latex_studio_theme_v8';
     const STORAGE_KEY_SIDEBAR = 'latex_studio_sidebar_open_v4';
 
     const DEFAULT_TEMPLATES = [];
@@ -1177,6 +1450,256 @@
     let latexHasUnsavedChanges = false;
     let activeInsertPopoverZone = null;
     let draggedBlockId = null;
+    const selectedBlockIds = new Set();
+    let activeTableCell = null; // { blockId, r, c } (r = -1 para headers)
+    let selectedTableCells = []; // [{ blockId, r, c }]
+
+    function updateMultiBlockBar() {
+      const bar = document.getElementById('multiBlockBar');
+      const cnt = document.getElementById('multiBlockCount');
+      if (!bar || !cnt) return;
+      if (selectedBlockIds.size === 0) {
+        bar.classList.add('hidden');
+      } else {
+        bar.classList.remove('hidden');
+        cnt.textContent = `${selectedBlockIds.size} ${selectedBlockIds.size === 1 ? 'bloque' : 'bloques'}`;
+      }
+      document.querySelectorAll('.doc-block').forEach(el => {
+        el.classList.toggle('block-selected', selectedBlockIds.has(el.getAttribute('data-block-id')));
+      });
+    }
+
+    function clearBlockSelection() {
+      selectedBlockIds.clear();
+      updateMultiBlockBar();
+    }
+
+    function moveSelectedBlocks(dir) {
+      if (selectedBlockIds.size === 0) return;
+      pushHistorySnapshot();
+      const blocks = docState.blocks;
+      if (dir < 0) {
+        for (let i = 1; i < blocks.length; i++) {
+          if (selectedBlockIds.has(blocks[i].id) && !selectedBlockIds.has(blocks[i - 1].id)) {
+            [blocks[i - 1], blocks[i]] = [blocks[i], blocks[i - 1]];
+          }
+        }
+      } else {
+        for (let i = blocks.length - 2; i >= 0; i--) {
+          if (selectedBlockIds.has(blocks[i].id) && !selectedBlockIds.has(blocks[i + 1].id)) {
+            [blocks[i + 1], blocks[i]] = [blocks[i], blocks[i + 1]];
+          }
+        }
+      }
+      compileDocument(false);
+      persistDocument();
+    }
+
+    function duplicateSelectedBlocks() {
+      if (selectedBlockIds.size === 0) return;
+      pushHistorySnapshot();
+      const newIds = new Set();
+      const nextBlocks = [];
+      docState.blocks.forEach(b => {
+        nextBlocks.push(b);
+        if (selectedBlockIds.has(b.id)) {
+          const copy = JSON.parse(JSON.stringify(b));
+          copy.id = uid();
+          if (copy.label) copy.label = copy.label + '_copia';
+          nextBlocks.push(copy);
+          newIds.add(copy.id);
+        }
+      });
+      docState.blocks = nextBlocks;
+      selectedBlockIds.clear();
+      newIds.forEach(id => selectedBlockIds.add(id));
+      compileDocument(false);
+      persistDocument();
+      showToast('Bloques duplicados.', 'info');
+    }
+
+    function deleteSelectedBlocks() {
+      if (selectedBlockIds.size === 0) return;
+      pushHistorySnapshot();
+      docState.blocks = docState.blocks.filter(b => !selectedBlockIds.has(b.id));
+      selectedBlockIds.clear();
+      compileDocument(false);
+      persistDocument();
+      showToast('Bloques eliminados.', 'info');
+    }
+
+    // Helpers de compatibilidad para celdas de tabla (string o { text, colspan, rowspan })
+    function getCellObj(cell) {
+      if (cell && typeof cell === 'object') {
+        return {
+          text: String(cell.text ?? ''),
+          colspan: Math.max(1, parseInt(cell.colspan, 10) || 1),
+          rowspan: Math.max(1, parseInt(cell.rowspan, 10) || 1),
+          hidden: !!cell.hidden
+        };
+      }
+      return { text: String(cell ?? ''), colspan: 1, rowspan: 1, hidden: false };
+    }
+
+    function setCellValue(arr, idx, text) {
+      if (arr[idx] && typeof arr[idx] === 'object') {
+        arr[idx].text = text;
+      } else {
+        arr[idx] = text;
+      }
+    }
+
+    function clearTableCellSelection() {
+      selectedTableCells = [];
+      document.querySelectorAll('.cell-selected').forEach(el => el.classList.remove('cell-selected'));
+    }
+
+    function tableInsertRowAt(blockId, insertIdx) {
+      const b = docState.blocks.find(x => x.id === blockId);
+      if (!b) return;
+      pushHistorySnapshot();
+      b.rows.splice(insertIdx, 0, new Array(b.headers.length).fill(''));
+      compileDocument(false);
+      persistDocument();
+    }
+
+    function tableInsertColAt(blockId, insertIdx) {
+      const b = docState.blocks.find(x => x.id === blockId);
+      if (!b) return;
+      pushHistorySnapshot();
+      b.headers.splice(insertIdx, 0, `Col ${b.headers.length + 1}`);
+      b.rows.forEach(r => r.splice(insertIdx, 0, ''));
+      compileDocument(false);
+      persistDocument();
+    }
+
+    function mergeTableCellsRight(blockId) {
+      const b = docState.blocks.find(x => x.id === blockId);
+      if (!b || !activeTableCell || activeTableCell.blockId !== blockId) {
+        showToast('Haz clic dentro de una celda primero.', 'warning');
+        return;
+      }
+      const { r, c } = activeTableCell;
+      const rowArr = r === -1 ? b.headers : b.rows[r];
+      if (!rowArr) return;
+      const cur = getCellObj(rowArr[c]);
+      const nextIdx = c + cur.colspan;
+      if (nextIdx >= rowArr.length) {
+        showToast('No hay celda a la derecha para fusionar.', 'warning');
+        return;
+      }
+      const nxt = getCellObj(rowArr[nextIdx]);
+      if (nxt.hidden) return;
+      pushHistorySnapshot();
+      rowArr[c] = {
+        text: [cur.text, nxt.text].filter(Boolean).join(' '),
+        colspan: cur.colspan + nxt.colspan,
+        rowspan: cur.rowspan
+      };
+      for (let k = nextIdx; k < nextIdx + nxt.colspan; k++) {
+        rowArr[k] = { text: '', colspan: 1, rowspan: 1, hidden: true };
+      }
+      compileDocument(false);
+      persistDocument();
+    }
+
+    function mergeTableCellsDown(blockId) {
+      const b = docState.blocks.find(x => x.id === blockId);
+      if (!b || !activeTableCell || activeTableCell.blockId !== blockId) {
+        showToast('Haz clic dentro de una celda primero.', 'warning');
+        return;
+      }
+      const { r, c } = activeTableCell;
+      if (r === -1) {
+        showToast('Para fusionar encabezados hacia abajo, usa celdas del cuerpo.', 'warning');
+        return;
+      }
+      const cur = getCellObj(b.rows[r][c]);
+      const nextRowIdx = r + cur.rowspan;
+      if (nextRowIdx >= b.rows.length) {
+        showToast('No hay celda abajo para fusionar.', 'warning');
+        return;
+      }
+      const nxt = getCellObj(b.rows[nextRowIdx][c]);
+      if (nxt.hidden) return;
+      pushHistorySnapshot();
+      b.rows[r][c] = {
+        text: [cur.text, nxt.text].filter(Boolean).join(' '),
+        colspan: cur.colspan,
+        rowspan: cur.rowspan + nxt.rowspan
+      };
+      for (let rr = nextRowIdx; rr < nextRowIdx + nxt.rowspan; rr++) {
+        for (let cc = c; cc < c + cur.colspan; cc++) {
+          b.rows[rr][cc] = { text: '', colspan: 1, rowspan: 1, hidden: true };
+        }
+      }
+      compileDocument(false);
+      persistDocument();
+    }
+
+    function mergeSelectedTableCells(blockId) {
+      const b = docState.blocks.find(x => x.id === blockId);
+      const sel = selectedTableCells.filter(s => s.blockId === blockId);
+      if (!b || sel.length < 2) {
+        showToast('Mantén Ctrl+Clic en 2 o más celdas de esta tabla.', 'warning');
+        return;
+      }
+      const minR = Math.min(...sel.map(s => s.r));
+      const maxR = Math.max(...sel.map(s => s.r));
+      const minC = Math.min(...sel.map(s => s.c));
+      const maxC = Math.max(...sel.map(s => s.c));
+      if (minR === -1 && maxR >= 0) {
+        showToast('No se puede fusionar encabezados con celdas del cuerpo.', 'warning');
+        return;
+      }
+      pushHistorySnapshot();
+      const texts = [];
+      for (let rr = minR; rr <= maxR; rr++) {
+        const arr = rr === -1 ? b.headers : b.rows[rr];
+        for (let cc = minC; cc <= maxC; cc++) {
+          const obj = getCellObj(arr[cc]);
+          if (obj.text && !obj.hidden) texts.push(obj.text);
+          if (!(rr === minR && cc === minC)) {
+            arr[cc] = { text: '', colspan: 1, rowspan: 1, hidden: true };
+          }
+        }
+      }
+      const anchorArr = minR === -1 ? b.headers : b.rows[minR];
+      anchorArr[minC] = {
+        text: texts.join(' '),
+        colspan: maxC - minC + 1,
+        rowspan: maxR - minR + 1
+      };
+      clearTableCellSelection();
+      compileDocument(false);
+      persistDocument();
+      showToast('Celdas fusionadas.', 'success');
+    }
+
+    function splitActiveTableCell(blockId) {
+      const b = docState.blocks.find(x => x.id === blockId);
+      if (!b || !activeTableCell || activeTableCell.blockId !== blockId) {
+        showToast('Haz clic dentro de una celda fusionada.', 'warning');
+        return;
+      }
+      const { r, c } = activeTableCell;
+      const arr = r === -1 ? b.headers : b.rows[r];
+      const cur = getCellObj(arr[c]);
+      if (cur.colspan === 1 && cur.rowspan === 1) {
+        showToast('Esa celda no está fusionada.', 'info');
+        return;
+      }
+      pushHistorySnapshot();
+      for (let rr = r; rr < r + cur.rowspan; rr++) {
+        const targetArr = rr === -1 ? b.headers : b.rows[rr];
+        for (let cc = c; cc < c + cur.colspan; cc++) {
+          targetArr[cc] = (rr === r && cc === c) ? cur.text : '';
+        }
+      }
+      compileDocument(false);
+      persistDocument();
+      showToast('Celda separada.', 'info');
+    }
 
     // Historial Deshacer / Rehacer
     const undoStack = [];
@@ -1222,6 +1745,8 @@
       if (e.key === 'Escape') {
         closeAllInsertPopovers();
         closeRefPickerModal();
+        clearBlockSelection();
+        clearTableCellSelection();
         if (document.body.classList.contains('preview-mode')) togglePreviewMode();
         return;
       }
@@ -1245,12 +1770,13 @@
       }
     });
 
-    // Aviso del navegador al cerrar o recargar la pestaña (tipo Desmos/GeoGebra)
-    window.onbeforeunload = function (e) {
-      e.preventDefault();
-      e.returnValue = '';
-      return '';
-    };
+    // Aviso del navegador al cerrar si hay cambios pendientes en .tex
+    window.addEventListener('beforeunload', (e) => {
+      if (latexHasUnsavedChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
 
     function saveTemplatesToStorage() {
       try { localStorage.setItem(STORAGE_KEY_TEMPLATES, JSON.stringify(templates)); }
@@ -1279,10 +1805,30 @@
     /*************************************************************************
      * 2. UTILIDADES DE INTERFAZ, MÁRGENES, VISTA PREVIA (OJO) Y ESTADÍSTICAS
      *************************************************************************/
+    function applyColorTheme(theme) {
+      const valid = ['mono', 'blue', 'orange', 'green', 'yellow', 'purple'];
+      const chosen = valid.includes(theme) ? theme : 'mono';
+      document.body.setAttribute('data-theme', chosen);
+      document.querySelectorAll('[data-theme-swatch]').forEach(el => {
+        el.classList.toggle('active-swatch', el.getAttribute('data-theme-swatch') === chosen);
+      });
+      try { localStorage.setItem(STORAGE_KEY_THEME, chosen); } catch (e) {}
+    }
+
+    function toggleThemeMenu(e) {
+      if (e) e.stopPropagation();
+      const pop = document.getElementById('themeMenuPopover');
+      if (pop) pop.classList.toggle('hidden');
+    }
+
     function applyDarkMode(enabled) {
       document.body.classList.toggle('dark-mode', enabled);
       const icon = document.getElementById('darkModeIcon');
       if (icon) icon.className = enabled ? 'fa-solid fa-sun text-amber-300' : 'fa-solid fa-moon';
+      const mIcon = document.getElementById('darkModeMenuIcon');
+      const mLabel = document.getElementById('darkModeMenuLabel');
+      if (mIcon) mIcon.className = enabled ? 'fa-solid fa-sun text-amber-500' : 'fa-solid fa-moon';
+      if (mLabel) mLabel.textContent = enabled ? 'Modo claro' : 'Modo oscuro';
     }
 
     function toggleDarkMode() {
@@ -1517,7 +2063,7 @@
         list.innerHTML = templates.map((t, idx) => {
           const isActive = docState.template && docState.template.id === t.id;
           return `
-            <div class="soft-card space-y-1.5 ${isActive ? 'ring-2 ring-zinc-900' : ''}">
+            <div class="soft-card space-y-1.5 ${isActive ? 'ring-2 ring-inset ring-zinc-900' : ''}">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0"><div class="text-xs font-bold truncate">${escapeHtml(t.name)}</div><div class="text-[10px] font-mono opacity-60 truncate">${escapeHtml(t.id)}.tpl.json</div></div>
                 <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-white text-zinc-700 shrink-0">${escapeHtml(t.category || 'General')}</span>
@@ -2265,7 +2811,34 @@
       document.querySelectorAll('.block-insert-zone.menu-open').forEach(z => z.classList.remove('menu-open'));
       activeInsertPopoverZone = null;
     }
-    document.addEventListener('click', () => { if (activeInsertPopoverZone) closeAllInsertPopovers(); });
+    document.addEventListener('click', (e) => {
+      if (activeInsertPopoverZone) closeAllInsertPopovers();
+      const tmPop = document.getElementById('themeMenuPopover');
+      const tmBtn = document.getElementById('themeMenuBtn');
+      if (tmPop && !tmPop.classList.contains('hidden') && !tmPop.contains(e.target) && tmBtn && !tmBtn.contains(e.target)) {
+        tmPop.classList.add('hidden');
+      }
+      // Cerrar menú de opciones de gráficos al hacer clic fuera del bloque del gráfico
+      let chartClosed = false;
+      docState.blocks.forEach(b => {
+        if (b.type === 'chart' && b.controlsOpen) {
+          const blockEl = document.querySelector(`[data-block-id="${b.id}"]`);
+          if (blockEl && !blockEl.contains(e.target)) {
+            b.controlsOpen = false;
+            chartClosed = true;
+          }
+        }
+      });
+      if (chartClosed) {
+        compileDocument(false);
+        persistDocument();
+      }
+      if (!e.ctrlKey && !e.metaKey && selectedBlockIds.size > 0) {
+        const inMultiBar = e.target.closest && e.target.closest('#multiBlockBar');
+        const inBlock = e.target.closest && e.target.closest('.doc-block');
+        if (!inMultiBar && !inBlock) clearBlockSelection();
+      }
+    });
 
     function duplicateBlock(id) {
       const idx = docState.blocks.findIndex(b => b.id === id);
@@ -2293,8 +2866,20 @@
       wrapper.className = 'doc-block px-2 py-1';
       wrapper.setAttribute('data-block-id', block.id);
       wrapper.draggable = false;
+      if (selectedBlockIds.has(block.id)) wrapper.classList.add('block-selected');
 
-      // Drag & Drop entre bloques (solo desde el ícono de agarre)
+      // Ctrl+Clic en cualquier tipo de bloque para selección múltiple
+      wrapper.addEventListener('click', (e) => {
+        if (!(e.ctrlKey || e.metaKey)) return;
+        if (block.type === 'table' && e.target.closest('th, td')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (selectedBlockIds.has(block.id)) selectedBlockIds.delete(block.id);
+        else selectedBlockIds.add(block.id);
+        updateMultiBlockBar();
+      });
+
+      // Drag & Drop entre bloques (solo desde el ícono de agarre ⋮⋮)
       wrapper.addEventListener('dragstart', (e) => {
         if (wrapper.draggable !== true) { e.preventDefault(); return; }
         draggedBlockId = block.id;
@@ -2419,12 +3004,16 @@
         const wrap = document.createElement('div');
         wrap.className = 'space-y-1.5 my-1';
         const ctrls = document.createElement('div');
-        ctrls.className = 'table-controls flex flex-wrap items-center gap-1.5 font-sans text-[11px]';
+        ctrls.className = 'table-controls flex flex-wrap items-center gap-1 font-sans text-[11px]';
         ctrls.innerHTML = `
           <button type="button" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 cursor-pointer" onclick="tableAddRow('${block.id}')">+ Fila</button>
           <button type="button" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 cursor-pointer" onclick="tableRemoveRow('${block.id}')">− Fila</button>
           <button type="button" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 cursor-pointer" onclick="tableAddCol('${block.id}')">+ Col.</button>
           <button type="button" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 cursor-pointer" onclick="tableRemoveCol('${block.id}')">− Col.</button>
+          <button type="button" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 cursor-pointer" onclick="mergeTableCellsRight('${block.id}')" title="Fusionar celda activa con la de la derecha">Fusionar →</button>
+          <button type="button" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 cursor-pointer" onclick="mergeTableCellsDown('${block.id}')" title="Fusionar celda activa con la de abajo">Fusionar ↓</button>
+          <button type="button" class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-800 hover:bg-blue-100 cursor-pointer" onclick="mergeSelectedTableCells('${block.id}')" title="Fusionar celdas marcadas con Ctrl+Clic">Fusionar sel.</button>
+          <button type="button" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 cursor-pointer" onclick="splitActiveTableCell('${block.id}')" title="Separar celda fusionada">Separar</button>
           <button type="button" class="px-2 py-0.5 rounded-lg bg-zinc-900 text-white hover:bg-zinc-700 cursor-pointer" onclick="pasteIntoTable('${block.id}')"><i class="fa-regular fa-paste mr-1"></i>Pegar datos</button>
           <span class="block-meta-controls ml-auto flex items-center gap-1 text-[10px] text-zinc-500">\\label{<input type="text" value="${escapeHtml(block.label || '')}" placeholder="tab:nombre" class="w-24 border border-zinc-300 rounded px-1.5 py-0.5 font-mono text-zinc-800 bg-white" />}</span>
         `;
@@ -2432,14 +3021,54 @@
         ctrls.querySelector('input').addEventListener('blur', () => compileDocument(false));
         wrap.appendChild(ctrls);
 
+        const gridWrap = document.createElement('div');
+        gridWrap.className = 'table-grid-wrap overflow-x-auto';
+
+        const colInserters = document.createElement('div');
+        colInserters.className = 'table-col-inserters';
+        const rowInserters = document.createElement('div');
+        rowInserters.className = 'table-row-inserters';
+
         const table = document.createElement('table');
         table.className = 'doc-table';
+
+        function registerCellHandlers(cellEl, rIdx, cIdx, arrRef) {
+          cellEl.addEventListener('click', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+              e.preventDefault();
+              e.stopPropagation();
+              const existingIdx = selectedTableCells.findIndex(s => s.blockId === block.id && s.r === rIdx && s.c === cIdx);
+              if (existingIdx >= 0) {
+                selectedTableCells.splice(existingIdx, 1);
+                cellEl.classList.remove('cell-selected');
+              } else {
+                selectedTableCells.push({ blockId: block.id, r: rIdx, c: cIdx });
+                cellEl.classList.add('cell-selected');
+              }
+            }
+          });
+          cellEl.addEventListener('focus', () => {
+            activeTableCell = { blockId: block.id, r: rIdx, c: cIdx };
+            document.querySelectorAll('.cell-active').forEach(el => el.classList.remove('cell-active'));
+            cellEl.classList.add('cell-active');
+          });
+          bindKaTeXEditableCell(
+            cellEl,
+            () => getCellObj(arrRef[cIdx]).text,
+            (v) => setCellValue(arrRef, cIdx, v)
+          );
+        }
+
         const thead = document.createElement('thead');
         const trH = document.createElement('tr');
         block.headers.forEach((h, cIdx) => {
+          const obj = getCellObj(h);
+          if (obj.hidden) return;
           const th = document.createElement('th');
           th.contentEditable = 'true';
-          bindKaTeXEditableCell(th, () => block.headers[cIdx], v => { block.headers[cIdx] = v; });
+          if (obj.colspan > 1) th.colSpan = obj.colspan;
+          if (obj.rowspan > 1) th.rowSpan = obj.rowspan;
+          registerCellHandlers(th, -1, cIdx, block.headers);
           trH.appendChild(th);
         });
         thead.appendChild(trH);
@@ -2449,10 +3078,13 @@
         block.rows.forEach((row, rIdx) => {
           const tr = document.createElement('tr');
           row.forEach((cell, cIdx) => {
+            const obj = getCellObj(cell);
+            if (obj.hidden) return;
             const td = document.createElement('td');
             td.contentEditable = 'true';
-            bindKaTeXEditableCell(td, () => block.rows[rIdx][cIdx], v => { block.rows[rIdx][cIdx] = v; });
-            // Navegación fluida con Tab / Shift+Tab (+ fila automática en última celda)
+            if (obj.colspan > 1) td.colSpan = obj.colspan;
+            if (obj.rowspan > 1) td.rowSpan = obj.rowspan;
+            registerCellHandlers(td, rIdx, cIdx, block.rows[rIdx]);
             td.addEventListener('keydown', (e) => {
               if (e.key === 'Tab') {
                 e.preventDefault();
@@ -2478,11 +3110,67 @@
           tbody.appendChild(tr);
         });
         table.appendChild(tbody);
-        const scrollDiv = document.createElement('div');
-        scrollDiv.className = 'overflow-x-auto';
-        scrollDiv.appendChild(table);
-        wrap.appendChild(scrollDiv);
+
+        gridWrap.appendChild(colInserters);
+        gridWrap.appendChild(rowInserters);
+        gridWrap.appendChild(table);
+        wrap.appendChild(gridWrap);
         wrapper.appendChild(wrap);
+
+        // Posicionar botones "+" entre filas (izquierda) y columnas (arriba)
+        requestAnimationFrame(() => {
+          const headerCells = Array.from(trH.querySelectorAll('th'));
+          const tblRect = table.getBoundingClientRect();
+          if (tblRect.width === 0) return;
+
+          let colIdxAcc = 0;
+          headerCells.forEach((th) => {
+            const r = th.getBoundingClientRect();
+            const cBtn = document.createElement('button');
+            cBtn.type = 'button';
+            cBtn.className = 'tbl-plus-btn';
+            cBtn.title = `Insertar columna en posición ${colIdxAcc + 1}`;
+            cBtn.style.left = `${Math.max(0, r.left - tblRect.left - 8)}px`;
+            cBtn.style.top = '1px';
+            cBtn.textContent = '+';
+            const targetCol = colIdxAcc;
+            cBtn.addEventListener('click', (ev) => { ev.stopPropagation(); tableInsertColAt(block.id, targetCol); });
+            colInserters.appendChild(cBtn);
+            colIdxAcc += th.colSpan || 1;
+          });
+          const endColBtn = document.createElement('button');
+          endColBtn.type = 'button';
+          endColBtn.className = 'tbl-plus-btn';
+          endColBtn.title = 'Insertar columna al final';
+          endColBtn.style.left = `${tblRect.width - 8}px`;
+          endColBtn.style.top = '1px';
+          endColBtn.textContent = '+';
+          endColBtn.addEventListener('click', (ev) => { ev.stopPropagation(); tableInsertColAt(block.id, block.headers.length); });
+          colInserters.appendChild(endColBtn);
+
+          const bodyRows = Array.from(tbody.querySelectorAll('tr'));
+          bodyRows.forEach((tr, rIdx) => {
+            const r = tr.getBoundingClientRect();
+            const rBtn = document.createElement('button');
+            rBtn.type = 'button';
+            rBtn.className = 'tbl-plus-btn';
+            rBtn.title = `Insertar fila en posición ${rIdx + 1}`;
+            rBtn.style.top = `${Math.max(0, r.top - tblRect.top - 8)}px`;
+            rBtn.style.left = '1px';
+            rBtn.textContent = '+';
+            rBtn.addEventListener('click', (ev) => { ev.stopPropagation(); tableInsertRowAt(block.id, rIdx); });
+            rowInserters.appendChild(rBtn);
+          });
+          const endRowBtn = document.createElement('button');
+          endRowBtn.type = 'button';
+          endRowBtn.className = 'tbl-plus-btn';
+          endRowBtn.title = 'Insertar fila al final';
+          endRowBtn.style.top = `${tblRect.height - 8}px`;
+          endRowBtn.style.left = '1px';
+          endRowBtn.textContent = '+';
+          endRowBtn.addEventListener('click', (ev) => { ev.stopPropagation(); tableInsertRowAt(block.id, block.rows.length); });
+          rowInserters.appendChild(endRowBtn);
+        });
       }
 
       else if (block.type === 'chart') {
@@ -2930,6 +3618,7 @@
       const isChap = tpl?.mode === 'chapter';
       const hasRefs = docState.references.length > 0;
       const hasCharts = docState.blocks.some(b => b.type === 'chart');
+      const hasMultirow = docState.blocks.some(b => b.type === 'table' && b.rows.some(r => r.some(c => c && typeof c === 'object' && (parseInt(c.rowspan, 10) || 1) > 1)));
       const m = tpl?.latex?.margins;
       const geoOpts = (typeof m === 'object' && m)
         ? `top=${m.top || '2.2cm'},bottom=${m.bottom || '2.2cm'},left=${m.left || '2.2cm'},right=${m.right || '2.2cm'}`
@@ -2943,6 +3632,7 @@
         tex += `\\usepackage[${geoOpts}]{geometry}\n`;
         (tpl?.latex?.packages || ['amsmath,amssymb', 'graphicx', 'float']).forEach(p => { tex += `\\usepackage{${p}}\n`; });
         if (hasCharts) tex += `\\usepackage{pgfplots}\n\\usepackage{tikz}\n\\pgfplotsset{compat=1.18}\n`;
+        if (hasMultirow) tex += `\\usepackage{multirow}\n`;
         if (hasRefs) tex += `\\usepackage{${bibStyle}}\n`;
         if (docState.font?.name) tex += `% Tipografía visual en LaTeX Studio: ${docState.font.name}\n`;
         if (tpl?.latex?.extraPreamble) tex += `${tpl.latex.extraPreamble}\n`;
@@ -2967,9 +3657,18 @@
           const lbl = b.label ? `  \\label{${b.label}}\n` : '';
           tex += b.numbered ? `\n\\begin{equation}\n${lbl}  ${b.latex.trim()}\n\\end{equation}\n` : `\n\\[\n  ${b.latex.trim()}\n\\]\n`;
         } else if (b.type === 'table') {
+          const fmtCell = (cell, isHeader) => {
+            const obj = getCellObj(cell);
+            if (obj.hidden) return null;
+            let txt = escapeLatexPreservingMath(obj.text);
+            if (isHeader) txt = `\\textbf{${txt}}`;
+            if (obj.rowspan > 1) txt = `\\multirow{${obj.rowspan}}{*}{${txt}}`;
+            if (obj.colspan > 1) txt = `\\multicolumn{${obj.colspan}}{|l|}{${txt}}`;
+            return txt;
+          };
           tex += `\n\\begin{table}[H]\n  \\centering\n  \\begin{tabular}{|${b.headers.map(() => 'l').join('|')}|}\n    \\hline\n`;
-          tex += `    ${b.headers.map(h => `\\textbf{${escapeLatexPreservingMath(h)}}`).join(' & ')} \\\\\n    \\hline\n`;
-          b.rows.forEach(r => { tex += `    ${r.map(c => escapeLatexPreservingMath(c)).join(' & ')} \\\\\n    \\hline\n`; });
+          tex += `    ${b.headers.map(h => fmtCell(h, true)).filter(x => x !== null).join(' & ')} \\\n    \\hline\n`;
+          b.rows.forEach(r => { tex += `    ${r.map(c => fmtCell(c, false)).filter(x => x !== null).join(' & ')} \\\n    \\hline\n`; });
           tex += `  \\end{tabular}\n${b.label ? `  \\label{${b.label}}\n` : ''}\\end{table}\n`;
         } else if (b.type === 'chart') tex += chartToLatex(b);
         else if (b.type === 'image') {
@@ -3250,6 +3949,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
       try {
         if (localStorage.getItem(STORAGE_KEY_DARK) === '1') applyDarkMode(true);
+        applyColorTheme(localStorage.getItem(STORAGE_KEY_THEME) || 'mono');
         if (localStorage.getItem(STORAGE_KEY_SIDEBAR) === '0') document.getElementById('leftSidebar').classList.add('hidden');
       } catch (e) {}
       applyDocumentFont(docState.font);
