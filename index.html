@@ -1,0 +1,3286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LaTeX Studio — Editor Interactivo</title>
+
+  <!--
+    =========================================================================
+    REGISTRO DE CAMBIOS (v7)
+    =========================================================================
+    - Corregido el botón "Ref.": se eliminó la interpolación en onclick que
+      convertía \r de \ref{...} en un salto de carro y dejaba "ef{...}".
+    - Ahora cada referencia almacena su tipo (figura, ecuación, cuadro/tabla
+      o cita parentética) en window._refMetaMap, y el selector "Ref." muestra
+      e inserta la etiqueta legible completa (ej. "Figura 3.1", "Ecuación
+      (2.1)", "Cuadro 3.1" o cita parentética "\cite{...}").
+    - Respeta \renewcommand{\tablename}{Cuadro} del preámbulo para nombrar
+      tablas como "Cuadro" o "Tabla".
+    =========================================================================
+    REGISTRO DE CAMBIOS (v6)
+    =========================================================================
+    - Gráfico circular: eliminadas las etiquetas internas sobre las porciones;
+      toda la información se muestra únicamente en la leyenda lateral (con
+      selector de formato: solo %, solo valor o valor + %).
+    - Gráfico de dispersión: texto limpio en la casilla de linealización
+      (sin signos $ literales) y \addlegendentry{Datos} en el .tex cuando
+      se activa la regresión lineal.
+    - Pestaña Plantillas: soporte real para márgenes por lado (top, bottom,
+      left, right) sin sobrescribirlos al editar otros campos.
+    - Referencias cruzadas \ref{} y \eqref{} se recalculan automáticamente
+      al salir (blur) de cualquier campo \label{...}.
+    =========================================================================
+    REGISTRO DE CAMBIOS (v5)
+    =========================================================================
+    - Renderizado visual real en modo Hoja de citas \cite{...} (formato APA),
+      \ref{...} y \eqref{...} respetando \numberwithin{...}{section} del
+      preámbulo de la plantilla (conservando el código crudo al editar).
+    - Numeración automática de ecuaciones sincronizada con \eqref{...}.
+    - Gráfico circular rediseñado: sin texto encimado en porciones pequeñas,
+      escala de grises de alto contraste, bordes blancos nítidos y leyenda
+      alineada con valor y porcentaje.
+    - Opciones de edición de gráficos colapsables (botón "Editar gráfico" /
+      "Ocultar" en cada gráfico y en su barra flotante).
+    =========================================================================
+    REGISTRO DE CAMBIOS (v4)
+    =========================================================================
+    1. Hoja sincronizada con el PDF + Botón del ojo (vista previa limpia):
+       - Márgenes reales desde .tpl.json (valor único o {top, bottom, left, right}).
+       - Tipografía e interlineado (lineHeight) aplicados automáticamente desde .tpl.json.
+       - Paginación recalculada dinámicamente según los márgenes reales.
+       - Botón flotante del ojo abajo a la derecha que oculta controles de
+         edición, zonas "+", etiquetas \label{} y bordes (también sale con Esc).
+    2. Nuevo bloque "Gráfico" (menú "+" entre bloques y cinta superior):
+       - Barras (SVG limpio + exportación pgfplots).
+       - Dispersión (SVG + linealización opcional por mínimos cuadrados con
+         ecuación y = mx + b y R² + exportación pgfplots).
+       - Circular / Pastel (SVG + opciones de porcentaje/valor+%/leyenda y
+         porción resaltada + exportación TikZ).
+       - Código LaTeX (pgfplots / tikz) editable que se conserva intacto.
+       - Botón para pegar datos desde Excel/Sheets y descargar el gráfico (SVG/PNG).
+       - Preámbulo .tex añade pgfplots y tikz automáticamente si hay gráficos.
+    3. Comodidades de flujo de trabajo:
+       - Atajos: Ctrl+Enter (compilar), Ctrl+S (guardar con hora), Esc (cerrar/salir).
+       - Botón duplicar bloque junto a subir/bajar/eliminar.
+       - Arrastrar y soltar (drag & drop) bloques para reordenarlos.
+       - Navegación en tablas con Tab / Shift+Tab (agrega fila en la última celda).
+       - Pegar datos desde Excel / Google Sheets en tablas y gráficos.
+       - Selector rápido de referencias cruzadas (\ref{} y \eqref{}).
+       - Aviso de cambios pendientes en .tex con botón para descargar la última
+         versión del documento (.zip / .tex) y alerta beforeunload del navegador.
+       - Contador discreto de palabras, páginas y ecuaciones.
+    4. Se conservan todas las funciones de v3:
+       - Paneles flotantes redondeados, barra lateral con 4 pestañas, modo noche.
+       - KaTeX en párrafos, encabezados, tablas (<th>/<td>) y pies de figura.
+       - Clic en los bordes grises a los costados de la hoja para compilar.
+       - Botón "+" flotante entre bloques y Deshacer/Rehacer (Ctrl+Z / Ctrl+Y).
+       - Plantillas externas (.tpl.json) sin plantillas hardcodeadas en el código.
+       - Vista LaTeX .tex editable bidireccional y pestaña de Tipografías.
+    =========================================================================
+  -->
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Iconos Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- Fuente Inter para la interfaz -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Contenedor dinámico para fuentes de Google Fonts seleccionadas -->
+  <link id="dynamicGoogleFontLink" rel="stylesheet" href="" />
+
+  <!-- KaTeX para renderizar ecuaciones en línea ($...$) y en bloque ($$...$$) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- JSZip para exportar e importar proyectos .zip -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <!-- MathLive para edición visual e interactiva de ecuaciones LaTeX -->
+  <script defer src="https://unpkg.com/mathlive"></script>
+
+  <style>
+    /* =====================================================================
+       VARIABLES GLOBALES DE DISEÑO Y HOJA
+       ===================================================================== */
+    :root {
+      --workspace-bg: #dce3ec;
+      --panel-bg: rgba(255, 255, 255, 0.92);
+      --panel-inner: #f1f5f9;
+      --panel-text: #18181b;
+      --panel-muted: #64748b;
+      --paper-font: 'Georgia', 'Times New Roman', serif;
+      --paper-line-height: 1.6;
+      --page-width: 8.5in;
+      --page-height: 11in;
+      --page-pad-top: 2.2cm;
+      --page-pad-bottom: 2.2cm;
+      --page-pad-left: 2.2cm;
+      --page-pad-right: 2.2cm;
+      --paper-zoom: 1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--workspace-bg);
+      color: #09090b;
+      margin: 0;
+      overflow: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* =====================================================================
+       PANELES FLOTANTES REDONDEADOS (SIN BORDES RÍGIDOS)
+       ===================================================================== */
+    .floating-shell {
+      background-color: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+      border: none;
+    }
+
+    .floating-pill {
+      background-color: var(--panel-inner);
+      border-radius: 14px;
+      border: none;
+    }
+
+    .icon-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 12px;
+      background-color: transparent;
+      color: var(--panel-text);
+      font-size: 0.76rem;
+      font-weight: 500;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+      white-space: nowrap;
+      border: none;
+    }
+    .icon-pill-btn:hover { background-color: rgba(15, 23, 42, 0.08); }
+    .icon-pill-btn.active { background-color: #18181b; color: #ffffff; }
+
+    .ribbon-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 9px;
+      border-radius: 12px;
+      font-size: 0.67rem;
+      font-weight: 500;
+      color: var(--panel-text);
+      transition: background-color 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+      white-space: nowrap;
+      border: none;
+      background: transparent;
+    }
+    .ribbon-btn:hover { background-color: rgba(15, 23, 42, 0.08); }
+    .ribbon-btn.active { background-color: #18181b; color: #ffffff; }
+
+    .ribbon-btn-sm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      color: var(--panel-text);
+      transition: background-color 0.15s ease;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+    .ribbon-btn-sm:hover { background-color: rgba(15, 23, 42, 0.08); }
+
+    .sidebar-tab {
+      border: none;
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--panel-muted);
+      background: transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .sidebar-tab:hover { color: var(--panel-text); background: rgba(15, 23, 42, 0.06); }
+    .sidebar-tab.active-tab { background: #18181b; color: #ffffff; }
+
+    .soft-card {
+      background-color: var(--panel-inner);
+      border-radius: 14px;
+      padding: 12px;
+      border: none;
+    }
+
+    .soft-input {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background-color: #ffffff;
+      color: #09090b;
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .soft-input:focus {
+      outline: none;
+      border-color: #18181b;
+      box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.12);
+    }
+
+    /* =====================================================================
+       HOJAS TAMAÑO CARTA (SIEMPRE BLANCO Y NEGRO ESTRICTO)
+       ===================================================================== */
+    #pagesZoomContainer {
+      transform: scale(var(--paper-zoom));
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #pagesWrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding-bottom: 84px;
+      width: 100%;
+    }
+
+    .page {
+      font-family: var(--paper-font);
+      background-color: #ffffff !important;
+      color: #000000 !important;
+      width: 100%;
+      max-width: var(--page-width);
+      min-height: var(--page-height);
+      padding: var(--page-pad-top) var(--page-pad-right) var(--page-pad-bottom) var(--page-pad-left);
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
+      border-radius: 8px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-content {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .page-footer-number {
+      font-family: var(--paper-font);
+      font-size: 0.78rem;
+      color: #000000;
+      text-align: center;
+      padding-top: 14px;
+      margin-top: auto;
+      user-select: none;
+    }
+
+    @media (max-width: 768px) {
+      .page { padding: 28px 20px; min-height: 600px; }
+    }
+
+    [contenteditable="true"]:focus { outline: none; }
+    [contenteditable="true"]:empty::before {
+      content: attr(data-placeholder);
+      color: #71717a;
+      font-style: italic;
+      pointer-events: none;
+    }
+
+    .doc-block {
+      position: relative;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+    .doc-block:hover, .doc-block:focus-within {
+      border-color: #e4e4e7;
+      background-color: #fafafa;
+    }
+    .doc-block.drag-over {
+      border-top: 2px solid #18181b;
+    }
+    .doc-block.is-dragging {
+      opacity: 0.45;
+    }
+
+    .block-toolbar {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .doc-block:hover .block-toolbar,
+    .doc-block:focus-within .block-toolbar {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* =====================================================================
+       BOTÓN FLOTANTE "+" ENTRE BLOQUES
+       ===================================================================== */
+    .block-insert-zone {
+      position: relative;
+      height: 14px;
+      margin: -2px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+    }
+    .block-insert-line {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 1.5px;
+      background-color: #18181b;
+      opacity: 0;
+      transform: scaleX(0.85);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      pointer-events: none;
+    }
+    .block-insert-btn {
+      position: relative;
+      z-index: 2;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background-color: #18181b;
+      color: #ffffff;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    .block-insert-zone:hover .block-insert-line,
+    .block-insert-zone.menu-open .block-insert-line { opacity: 0.25; transform: scaleX(1); }
+    .block-insert-zone:hover .block-insert-btn,
+    .block-insert-zone.menu-open .block-insert-btn { opacity: 1; transform: scale(1); }
+
+    .insert-popover {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #ffffff;
+      color: #18181b;
+      border-radius: 14px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(88px, 1fr));
+      gap: 4px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+      z-index: 40;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .insert-popover button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #18181b;
+      font-size: 0.68rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    .insert-popover button:hover { background-color: #f1f5f9; }
+
+    /* Tokens renderizados de citas y referencias cruzadas */
+    .rendered-cite, .rendered-ref {
+      color: inherit;
+      font-style: normal;
+      border-radius: 3px;
+      padding: 0 1px;
+    }
+    .rendered-missing {
+      color: #b45309;
+      background-color: #fef3c7;
+      font-family: 'Consolas', monospace;
+      font-size: 0.88em;
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+    .chart-toggle-pill {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .doc-block:hover .chart-toggle-pill,
+    .doc-block:focus-within .chart-toggle-pill,
+    .chart-toggle-pill.is-open {
+      opacity: 1;
+    }
+    body.preview-mode .chart-toggle-pill {
+      display: none !important;
+    }
+    @media print {
+      .chart-toggle-pill { display: none !important; }
+      .rendered-missing { background: transparent !important; color: #000 !important; }
+    }
+
+    /* =====================================================================
+       VISTA PREVIA LIMPIA (BOTÓN DEL OJO ABAJO A LA DERECHA)
+       ===================================================================== */
+    body.preview-mode .block-toolbar,
+    body.preview-mode .block-insert-zone,
+    body.preview-mode .table-controls,
+    body.preview-mode .eq-controls,
+    body.preview-mode .chart-controls,
+    body.preview-mode .image-meta-controls,
+    body.preview-mode .block-meta-controls,
+    body.preview-mode .page-bottom-quick-add,
+    body.preview-mode .pagebreak-ui {
+      display: none !important;
+    }
+    body.preview-mode .doc-block,
+    body.preview-mode .doc-block:hover,
+    body.preview-mode .doc-block:focus-within {
+      border-color: transparent !important;
+      background-color: transparent !important;
+    }
+    body.preview-mode math-field {
+      border-color: transparent !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      padding: 2px 0 !important;
+    }
+
+    /* Botón flotante del ojo */
+    #previewEyeBtn {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 45;
+      height: 46px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background-color: #18181b;
+      color: #ffffff;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    #previewEyeBtn:hover { transform: translateY(-2px); background-color: #27272a; }
+    body.preview-mode #previewEyeBtn { background-color: #059669; }
+
+    /* Estilos tipográficos dentro de la hoja */
+    .doc-h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #000000;
+      margin-top: 0.5rem;
+      margin-bottom: 0.2rem;
+      border-bottom: 1px solid #000000;
+      padding-bottom: 2px;
+    }
+    .doc-h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #000000;
+      margin-top: 0.4rem;
+      margin-bottom: 0.15rem;
+    }
+    .doc-h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #000000;
+      font-style: italic;
+      margin-top: 0.3rem;
+    }
+    .doc-paragraph {
+      font-size: 1rem;
+      line-height: var(--paper-line-height);
+      color: #000000;
+      text-align: justify;
+      min-height: 1.4em;
+    }
+
+    /* Tablas en la hoja (blanco y negro estricto) */
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+      color: #000000;
+    }
+    .doc-table th, .doc-table td {
+      border: 1px solid #000000;
+      padding: 6px 10px;
+      min-width: 70px;
+      vertical-align: top;
+      color: #000000;
+      background-color: #ffffff;
+    }
+    .doc-table th { background-color: #f4f4f5; font-weight: 700; text-align: left; }
+
+    /* MathLive */
+    math-field {
+      width: 100%;
+      font-size: 1.2rem;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #d4d4d8;
+      background-color: #ffffff;
+      color: #000000;
+    }
+    math-field:focus-within { border-color: #000000; box-shadow: 0 0 0 1px #000000; }
+    .eq-number-label { font-family: var(--paper-font); font-size: 0.95rem; color: #000000; min-width: 32px; text-align: right; }
+
+    /* Scrollbar sutil */
+    .custom-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(71, 85, 105, 0.65); }
+
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .toast-enter { animation: slideUp 0.2s ease-out forwards; }
+
+    .code-view { font-family: 'Consolas', 'Courier New', monospace; font-size: 0.85rem; line-height: 1.55; tab-size: 2; }
+
+    /* =====================================================================
+       MODO NOCHE (SOLO INTERFAZ — LAS HOJAS SIGUEN BLANCAS)
+       ===================================================================== */
+    body.dark-mode {
+      --workspace-bg: #0f172a;
+      --panel-bg: rgba(30, 41, 59, 0.92);
+      --panel-inner: #0f172a;
+      --panel-text: #f1f5f9;
+      --panel-muted: #94a3b8;
+      color: #f1f5f9;
+    }
+    body.dark-mode .floating-shell { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
+    body.dark-mode .icon-pill-btn:hover,
+    body.dark-mode .ribbon-btn:hover,
+    body.dark-mode .ribbon-btn-sm:hover { background-color: rgba(255, 255, 255, 0.1); }
+    body.dark-mode .icon-pill-btn.active,
+    body.dark-mode .ribbon-btn.active,
+    body.dark-mode .sidebar-tab.active-tab { background-color: #f1f5f9; color: #0f172a; }
+    body.dark-mode .soft-input { background-color: #1e293b; color: #f1f5f9; border-color: rgba(255, 255, 255, 0.1); }
+
+    /* =====================================================================
+       IMPRESIÓN / EXPORTACIÓN PDF LIMPIA
+       ===================================================================== */
+    @page { size: letter; margin: 0; }
+
+    @media print {
+      body, html { background: #ffffff !important; overflow: visible !important; height: auto !important; }
+      #topFloatingHeader, #leftSidebar, #toastContainer, #previewEyeBtn,
+      #unsavedTexNoticeBanner, #docStatsPill,
+      .block-toolbar, .block-insert-zone, .table-controls, .eq-controls,
+      .chart-controls, .image-meta-controls, .block-meta-controls,
+      .page-bottom-quick-add, .pagebreak-ui,
+      #viewLatex, #viewBibtex, #viewJson, #refPickerModal {
+        display: none !important;
+      }
+      #workspaceArea { overflow: visible !important; padding: 0 !important; background: #ffffff !important; }
+      #pagesZoomContainer { transform: none !important; }
+      #pagesWrapper { gap: 0 !important; padding: 0 !important; }
+      .page {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        width: 8.5in !important;
+        max-width: none !important;
+        min-height: 11in !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .page:last-child { page-break-after: auto; break-after: auto; }
+      .doc-block, .doc-block:hover, .doc-block:focus-within {
+        border-color: transparent !important;
+        background-color: transparent !important;
+      }
+      math-field { border-color: transparent !important; box-shadow: none !important; background: transparent !important; padding: 2px 0 !important; }
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col p-3 gap-3">
+
+  <!-- =====================================================================
+       BARRA SUPERIOR FLOTANTE Y REDONDEADA
+       ===================================================================== -->
+  <header id="topFloatingHeader" class="floating-shell px-2.5 py-2 flex flex-col gap-2 shrink-0 z-30">
+    <div class="flex items-center gap-2 min-w-0">
+      <button id="toggleSidebarBtn" title="Abrir/Cerrar panel lateral"
+        class="floating-pill icon-pill-btn w-10 h-10 p-0 shrink-0">
+        <i class="fa-solid fa-bars text-base"></i>
+      </button>
+
+      <!-- Cápsula central de título y vistas -->
+      <div class="floating-pill flex-1 min-w-0 px-2 py-1 flex items-center justify-between gap-2 overflow-x-auto custom-scroll">
+        <div class="flex items-center gap-2 min-w-0 px-1.5">
+          <i class="fa-solid fa-file-code text-sm opacity-75"></i>
+          <span class="font-bold text-xs sm:text-sm truncate">LaTeX Studio</span>
+          <span id="headerFilenameBadge" class="text-[11px] opacity-60 font-mono truncate hidden md:inline">documento.zip</span>
+        </div>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="viewBtnEditor" class="icon-pill-btn h-8 active" onclick="switchView('editor')">
+            <i class="fa-regular fa-file-lines"></i><span class="hidden sm:inline">Hoja</span>
+          </button>
+          <button id="viewBtnLatex" class="icon-pill-btn h-8" onclick="switchView('latex')">
+            <i class="fa-solid fa-code"></i><span class="hidden sm:inline">LaTeX .tex</span>
+            <span id="texDirtyDot" class="hidden w-2 h-2 rounded-full bg-amber-500" title="Cambios pendientes en .tex"></span>
+          </button>
+          <button id="viewBtnBibtex" class="icon-pill-btn h-8" onclick="switchView('bibtex')">
+            <i class="fa-solid fa-book-bookmark"></i><span class="hidden sm:inline">BibTeX</span>
+          </button>
+          <button id="viewBtnJson" class="icon-pill-btn h-8" onclick="switchView('json')">
+            <i class="fa-solid fa-brackets-curly"></i><span class="hidden sm:inline">JSON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cápsula derecha de acciones rápidas -->
+      <div class="floating-pill px-1.5 py-1 flex items-center gap-1 shrink-0">
+        <span id="statusIndicator" class="text-[11px] px-2 font-medium hidden lg:inline whitespace-nowrap">
+          <i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i>Compilado ✓
+        </span>
+
+        <div class="hidden xl:flex items-center gap-0.5 px-1">
+          <button onclick="adjustZoom(-0.1)" class="ribbon-btn-sm w-7 h-7" title="Alejar hoja"><i class="fa-solid fa-minus text-[10px]"></i></button>
+          <span id="zoomLabel" class="text-[11px] font-mono w-10 text-center">100%</span>
+          <button onclick="adjustZoom(0.1)" class="ribbon-btn-sm w-7 h-7" title="Acercar hoja"><i class="fa-solid fa-plus text-[10px]"></i></button>
+        </div>
+
+        <button id="compileTopBtn" onclick="compileDocument(true)" title="Compilar (Ctrl+Enter o clic en bordes grises)"
+          class="icon-pill-btn h-8">
+          <i class="fa-solid fa-play text-[10px]"></i><span class="hidden md:inline">Compilar</span>
+        </button>
+
+        <button id="darkModeToggleBtn" onclick="toggleDarkMode()" title="Modo Noche (solo interfaz)"
+          class="icon-pill-btn h-8 w-8 p-0">
+          <i id="darkModeIcon" class="fa-solid fa-moon"></i>
+        </button>
+
+        <button id="quickExportZipBtn" title="Guardar proyecto como .zip"
+          class="icon-pill-btn h-8 bg-zinc-900 text-white hover:bg-zinc-700">
+          <i class="fa-solid fa-file-zipper"></i><span class="hidden sm:inline">Guardar .zip</span>
+        </button>
+
+        <button id="toggleRibbonBtn" onclick="toggleRibbon()" title="Contraer/Expandir cinta"
+          class="icon-pill-btn h-8 w-8 p-0">
+          <i id="toggleRibbonIcon" class="fa-solid fa-chevron-up text-xs"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Aviso de cambios pendientes en .tex con botón para descargar la última versión -->
+    <div id="unsavedTexNoticeBanner" class="hidden rounded-xl bg-amber-100 text-amber-950 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+        <span>Tienes cambios sin aplicar en <b>LaTeX .tex</b>. Aplícalos a la Hoja o descarga la última versión antes de salir.</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="applyLatexChangesToSheet()" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer">
+          Aplicar a la Hoja
+        </button>
+        <button onclick="downloadTexOnly()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold cursor-pointer">
+          <i class="fa-solid fa-download mr-1"></i>Descargar última versión (.tex)
+        </button>
+        <button onclick="exportProjectZip()" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-700 text-white text-[11px] font-semibold cursor-pointer">
+          <i class="fa-solid fa-file-zipper mr-1"></i>Descargar .zip
+        </button>
+      </div>
+    </div>
+
+    <!-- Cinta de herramientas colapsable -->
+    <nav id="ribbonBar" class="floating-pill px-3 py-1.5 flex items-center gap-2.5 overflow-x-auto custom-scroll">
+      <div class="flex items-center gap-0.5 shrink-0 pr-2 border-r border-slate-300/60">
+        <button id="undoBtn" class="ribbon-btn-sm" onclick="undoAction()" title="Deshacer (Ctrl+Z)"><i class="fa-solid fa-rotate-left text-xs"></i></button>
+        <button id="redoBtn" class="ribbon-btn-sm" onclick="redoAction()" title="Rehacer (Ctrl+Y)"><i class="fa-solid fa-rotate-right text-xs"></i></button>
+      </div>
+
+      <div class="flex items-center gap-0.5 shrink-0 pr-2 border-r border-slate-300/60">
+        <button class="ribbon-btn-sm font-bold" onmousedown="event.preventDefault(); execFormat('bold')" title="Negrita (Ctrl+B)">B</button>
+        <button class="ribbon-btn-sm italic font-serif" onmousedown="event.preventDefault(); execFormat('italic')" title="Cursiva (Ctrl+I)">I</button>
+        <button class="ribbon-btn-sm underline" onmousedown="event.preventDefault(); execFormat('underline')" title="Subrayado (Ctrl+U)">U</button>
+        <button class="ribbon-btn-sm" onmousedown="event.preventDefault(); execFormat('superscript')" title="Superíndice">x²</button>
+        <button class="ribbon-btn-sm" onmousedown="event.preventDefault(); execFormat('subscript')" title="Subíndice">x₂</button>
+        <button class="ribbon-btn-sm" onmousedown="event.preventDefault(); execFormat('insertUnorderedList')" title="Lista"><i class="fa-solid fa-list-ul text-xs"></i></button>
+        <button class="ribbon-btn-sm" onmousedown="event.preventDefault(); execFormat('removeFormat')" title="Limpiar formato"><i class="fa-solid fa-eraser text-xs"></i></button>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <button class="ribbon-btn" onclick="addBlock('heading', { level: 1 })"><span class="font-bold text-xs leading-none">H1</span><span>Sección</span></button>
+        <button class="ribbon-btn" onclick="addBlock('heading', { level: 2 })"><span class="font-bold text-xs leading-none">H2</span><span>Subsec.</span></button>
+        <button class="ribbon-btn" onclick="addBlock('heading', { level: 3 })"><span class="font-bold text-xs leading-none">H3</span><span>Subsub.</span></button>
+        <button class="ribbon-btn" onclick="addBlock('paragraph')"><i class="fa-solid fa-paragraph text-xs"></i><span>Párrafo</span></button>
+        <button class="ribbon-btn" onclick="addBlock('equation')"><i class="fa-solid fa-square-root-variable text-xs"></i><span>Ecuación</span></button>
+        <button class="ribbon-btn" onclick="addBlock('table')"><i class="fa-solid fa-table text-xs"></i><span>Tabla</span></button>
+        <button class="ribbon-btn" onclick="addBlock('chart')"><i class="fa-solid fa-chart-column text-xs"></i><span>Gráfico</span></button>
+        <button class="ribbon-btn" onclick="triggerImageFileInput()"><i class="fa-regular fa-image text-xs"></i><span>Imagen</span></button>
+        <button class="ribbon-btn" onclick="openRefPickerModal()" title="Insertar referencia cruzada (\ref / \eqref)"><i class="fa-solid fa-link text-xs"></i><span>Ref.</span></button>
+        <button class="ribbon-btn" onclick="openQuickCitePicker()" title="Insertar cita BibTeX"><i class="fa-solid fa-quote-right text-xs"></i><span>Cita</span></button>
+        <button class="ribbon-btn" onclick="addBlock('pagebreak')"><i class="fa-solid fa-scissors text-xs"></i><span>Salto</span></button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Inputs ocultos -->
+  <input type="file" id="imageFileInput" accept="image/*" class="hidden" />
+  <input type="file" id="zipFileInput" accept=".zip" class="hidden" />
+  <input type="file" id="tplFileInput" accept=".json,.tpl.json" class="hidden" />
+  <input type="file" id="projectJsonFileInput" accept=".json" class="hidden" onchange="importProjectJsonFile(event)" />
+  <input type="file" id="bibFileInput" accept=".bib,.txt" class="hidden" />
+  <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
+
+  <!-- Contenedor principal -->
+  <div class="flex-1 flex min-h-0 gap-3 relative overflow-hidden">
+
+    <!-- BARRA LATERAL FLOTANTE (4 PESTAÑAS) -->
+    <aside id="leftSidebar" class="floating-shell w-80 max-w-[90vw] flex flex-col shrink-0 z-20 p-3 gap-3 overflow-hidden">
+      <div class="floating-pill grid grid-cols-4 gap-1 p-1 shrink-0">
+        <button class="sidebar-tab active-tab" data-tab="tab-archivo"><i class="fa-solid fa-folder block text-xs mb-0.5"></i>Archivo</button>
+        <button class="sidebar-tab" data-tab="tab-plantillas"><i class="fa-solid fa-layer-group block text-xs mb-0.5"></i>Plant.</button>
+        <button class="sidebar-tab" data-tab="tab-fuentes"><i class="fa-solid fa-font block text-xs mb-0.5"></i>Fuentes</button>
+        <button class="sidebar-tab" data-tab="tab-citas"><i class="fa-solid fa-book block text-xs mb-0.5"></i>Citas</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll space-y-3 pr-0.5">
+
+        <!-- TAB 1: ARCHIVO -->
+        <div id="tab-archivo" class="sidebar-panel space-y-3">
+          <div class="soft-card space-y-1">
+            <div class="text-[10px] font-bold uppercase tracking-wider opacity-60">Nombre de salida</div>
+            <div id="resolvedFilenameDisplay" class="font-mono text-xs font-semibold break-all">documento.zip</div>
+            <div id="lastSavedLabel" class="text-[10px] opacity-60">Sin guardar manualmente aún</div>
+          </div>
+
+          <div class="soft-card space-y-2">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider opacity-70">Proyecto (.zip)</h3>
+            <p class="text-[11px] opacity-75 leading-relaxed">
+              Incluye <b>.tex</b>, <b>proyecto.json</b>, <b>bibliografia.bib</b> (si hay citas) y <b>imagenes/</b>.
+            </p>
+            <button onclick="exportProjectZip()" class="w-full py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-download"></i>Descargar Proyecto (.zip)
+            </button>
+            <button onclick="document.getElementById('zipFileInput').click()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-folder-open"></i>Abrir / Importar .zip
+            </button>
+          </div>
+
+          <div class="soft-card space-y-2">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider opacity-70">Exportación rápida</h3>
+            <button onclick="exportPDF()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-file-pdf text-rose-600"></i>Exportar PDF
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="copyLatexCode()" class="py-2 px-2 rounded-xl bg-white hover:bg-zinc-100 text-zinc-800 text-[11px] font-semibold cursor-pointer">
+                <i class="fa-regular fa-copy mr-1"></i>Copiar .tex
+              </button>
+              <button onclick="downloadTexOnly()" class="py-2 px-2 rounded-xl bg-white hover:bg-zinc-100 text-zinc-800 text-[11px] font-semibold cursor-pointer">
+                <i class="fa-solid fa-file-arrow-down mr-1"></i>Solo .tex
+              </button>
+            </div>
+          </div>
+
+          <div class="soft-card space-y-2">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider opacity-70">Cargar / Editar JSON</h3>
+            <textarea id="sidebarJsonTextarea" rows="7" placeholder='{ "template": null, "references": [], "blocks": [] }' class="soft-input font-mono text-[10px] resize-y"></textarea>
+            <div class="flex gap-1.5">
+              <button onclick="loadFromSidebarJson()" class="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-semibold cursor-pointer">Aplicar JSON</button>
+              <button onclick="refreshSidebarJson()" title="Leer actual" class="py-1.5 px-2.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-800 text-[11px] cursor-pointer"><i class="fa-solid fa-rotate"></i></button>
+              <button onclick="document.getElementById('projectJsonFileInput').click()" title="Importar archivo .json" class="py-1.5 px-2.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-800 text-[11px] cursor-pointer"><i class="fa-solid fa-file-import"></i></button>
+              <button onclick="copyProjectJson()" title="Copiar JSON" class="py-1.5 px-2.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-800 text-[11px] cursor-pointer"><i class="fa-regular fa-copy"></i></button>
+            </div>
+          </div>
+
+          <button onclick="confirmResetDocument()" class="w-full py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-trash-can"></i>Nuevo documento / Limpiar
+          </button>
+
+          <div class="soft-card text-[11px] space-y-1 opacity-85">
+            <div class="font-semibold"><i class="fa-solid fa-keyboard mr-1"></i>Atajos</div>
+            <ul class="list-disc pl-4 space-y-0.5 text-[10px]">
+              <li><b>Ctrl+Enter</b> o <b>clic en bordes grises:</b> compila.</li>
+              <li><b>Ctrl+S:</b> guarda en el navegador.</li>
+              <li><b>Ctrl+Z / Ctrl+Y:</b> deshacer y rehacer bloques.</li>
+              <li><b>Tab en tabla:</b> siguiente celda (+ fila al final).</li>
+              <li><b>Esc:</b> cierra menús / sale de vista previa.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- TAB 2: PLANTILLAS (.tpl.json) -->
+        <div id="tab-plantillas" class="sidebar-panel hidden space-y-3">
+          <div class="soft-card space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[11px] font-bold uppercase tracking-wider opacity-70">Mis Plantillas</h3>
+              <span id="tplCountBadge" class="text-[10px] font-mono font-semibold bg-zinc-900 text-white px-1.5 py-0.5 rounded-full">0</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="document.getElementById('tplFileInput').click()" class="py-2 px-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-semibold cursor-pointer">
+                <i class="fa-solid fa-file-import mr-1"></i>Importar .tpl.json
+              </button>
+              <button onclick="createNewTemplate()" class="py-2 px-2 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-[11px] font-semibold cursor-pointer">
+                <i class="fa-solid fa-plus mr-1"></i>Crear nueva
+              </button>
+            </div>
+            <details class="pt-1">
+              <summary class="text-[10px] opacity-70 cursor-pointer select-none">Cargar desde repositorio (index.json)</summary>
+              <div class="flex gap-1.5 mt-1.5">
+                <input id="repoIndexUrl" type="text" placeholder="plantillas/index.json" class="soft-input font-mono text-[10px]" />
+                <button onclick="loadTemplatesFromRepoIndex()" class="px-2.5 rounded-xl bg-zinc-900 text-white text-[10px] font-semibold cursor-pointer shrink-0">Cargar</button>
+              </div>
+            </details>
+          </div>
+
+          <div id="templatesListContainer" class="space-y-2"></div>
+
+          <div id="activeTemplateEditor" class="hidden space-y-2.5">
+            <div class="soft-card space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider opacity-70">Plantilla activa</span>
+                <div class="flex gap-1">
+                  <button onclick="saveCurrentTemplate()" class="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] font-semibold cursor-pointer">Guardar</button>
+                  <button onclick="exportActiveTemplateFile()" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-700 text-white text-[10px] font-semibold cursor-pointer">.tpl.json</button>
+                </div>
+              </div>
+              <input id="tplName" type="text" placeholder="Nombre" oninput="syncTemplateFormToState()" class="soft-input" />
+              <div class="grid grid-cols-2 gap-1.5">
+                <input id="tplCategory" type="text" placeholder="Categoría" oninput="syncTemplateFormToState()" class="soft-input" />
+                <select id="tplMode" onchange="syncTemplateFormToState()" class="soft-input">
+                  <option value="document">Documento</option>
+                  <option value="chapter">Capítulo (\input)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] opacity-70 mb-0.5">Patrón de archivo</label>
+                <input id="tplFilenamePattern" type="text" oninput="syncTemplateFormToState()" placeholder="{curso}_{actividad}" class="soft-input font-mono" />
+                <div id="tplIdPreview" class="text-[10px] opacity-60 font-mono mt-0.5"></div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-[10px] opacity-70 mb-0.5">Clase LaTeX</label>
+                  <input id="tplDocClass" type="text" placeholder="article" oninput="syncTemplateFormToState()" class="soft-input font-mono" />
+                </div>
+                <div>
+                  <label class="block text-[10px] opacity-70 mb-0.5">Márgenes (cm/in)</label>
+                  <div class="grid grid-cols-2 gap-1">
+                    <input id="tplMarginTop" type="text" placeholder="Sup." title="Margen superior" oninput="syncTemplateFormToState()" class="soft-input font-mono px-1.5 text-[10px]" />
+                    <input id="tplMarginBottom" type="text" placeholder="Inf." title="Margen inferior" oninput="syncTemplateFormToState()" class="soft-input font-mono px-1.5 text-[10px]" />
+                    <input id="tplMarginLeft" type="text" placeholder="Izq." title="Margen izquierdo" oninput="syncTemplateFormToState()" class="soft-input font-mono px-1.5 text-[10px]" />
+                    <input id="tplMarginRight" type="text" placeholder="Der." title="Margen derecho" oninput="syncTemplateFormToState()" class="soft-input font-mono px-1.5 text-[10px]" />
+                  </div>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-[10px] opacity-70 mb-0.5">Interlineado</label>
+                  <input id="tplLineHeight" type="number" step="0.05" min="1" max="3" placeholder="1.6" oninput="syncTemplateFormToState()" class="soft-input font-mono" />
+                </div>
+                <div>
+                  <label class="block text-[10px] opacity-70 mb-0.5">Paquetes</label>
+                  <input id="tplPackages" type="text" placeholder="amsmath,graphicx" oninput="syncTemplateFormToState()" class="soft-input font-mono" />
+                </div>
+              </div>
+              <label class="flex items-center gap-2 pt-1 cursor-pointer">
+                <input id="tplHeaderEnabled" type="checkbox" onchange="syncTemplateFormToState()" class="rounded" />
+                <span class="text-xs font-medium">Mostrar encabezado en la hoja</span>
+              </label>
+            </div>
+
+            <div class="soft-card space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="text-[10px] font-bold uppercase tracking-wider opacity-70">Campos dinámicos</h4>
+                <button onclick="addTemplateDynamicField()" class="text-[10px] px-2 py-0.5 rounded-lg bg-zinc-900 text-white font-semibold cursor-pointer">+ Campo</button>
+              </div>
+              <div id="tplDynamicFieldsList" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: TIPOGRAFÍAS -->
+        <div id="tab-fuentes" class="sidebar-panel hidden space-y-3">
+          <div class="soft-card space-y-2">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider opacity-70">Tipografía de la hoja</h3>
+            <p class="text-[11px] opacity-75">Activa: <b id="activeFontLabel">Georgia</b></p>
+            <div id="fontsCatalogList" class="space-y-1.5"></div>
+          </div>
+
+          <div class="soft-card space-y-2">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider opacity-70">Importar Google Fonts</h3>
+            <input id="customGoogleFontInput" type="text" placeholder="Ej: Crimson Pro o URL..." class="soft-input" />
+            <button onclick="importGoogleFont()" class="w-full py-2 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold cursor-pointer">
+              <i class="fa-solid fa-cloud-arrow-down mr-1"></i>Cargar y aplicar
+            </button>
+          </div>
+
+          <div class="soft-card space-y-2">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider opacity-70">Subir fuente local</h3>
+            <button onclick="document.getElementById('fontFileInput').click()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-xs font-semibold cursor-pointer">
+              <i class="fa-solid fa-upload mr-1"></i>Elegir (.ttf / .otf / .woff2)
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 4: CITAS (BIBTEX) -->
+        <div id="tab-citas" class="sidebar-panel hidden space-y-3">
+          <div class="soft-card space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[11px] font-bold uppercase tracking-wider opacity-70">Referencias BibTeX</h3>
+              <span id="refCountBadge" class="text-[10px] font-mono font-semibold bg-zinc-900 text-white px-1.5 py-0.5 rounded-full">0</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="document.getElementById('bibFileInput').click()" class="py-1.5 px-2 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-[11px] font-semibold cursor-pointer">
+                <i class="fa-solid fa-file-import mr-1"></i>Importar .bib
+              </button>
+              <button onclick="downloadBibOnly()" class="py-1.5 px-2 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-[11px] font-semibold cursor-pointer">
+                <i class="fa-solid fa-download mr-1"></i>Descargar .bib
+              </button>
+            </div>
+          </div>
+
+          <div class="soft-card space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="refFormTitle" class="text-[11px] font-bold">Nueva referencia</span>
+              <button type="button" id="refCancelEditBtn" onclick="resetRefForm()" class="hidden text-[10px] text-rose-600 hover:underline cursor-pointer">Cancelar</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="refKey" type="text" placeholder="Clave (skoog2014)" class="soft-input font-mono" />
+              <select id="refType" class="soft-input">
+                <option value="article">Artículo</option>
+                <option value="book">Libro</option>
+                <option value="inproceedings">Congreso</option>
+                <option value="thesis">Tesis</option>
+                <option value="misc">Web / Otro</option>
+              </select>
+            </div>
+            <input id="refAuthor" type="text" placeholder="Autor(es) separados por 'and'" class="soft-input" />
+            <input id="refTitle" type="text" placeholder="Título" class="soft-input" />
+            <div class="grid grid-cols-3 gap-1.5">
+              <input id="refYear" type="text" placeholder="Año" class="soft-input font-mono" />
+              <input id="refJournal" type="text" placeholder="Revista / Editorial" class="soft-input col-span-2" />
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input id="refVolume" type="text" placeholder="Vol." class="soft-input" />
+              <input id="refNumber" type="text" placeholder="Núm." class="soft-input" />
+              <input id="refPages" type="text" placeholder="Págs." class="soft-input" />
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="refDoi" type="text" placeholder="DOI" class="soft-input font-mono" />
+              <input id="refUrl" type="text" placeholder="URL" class="soft-input" />
+            </div>
+            <button type="button" onclick="saveReferenceFromForm()" class="w-full py-2 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold cursor-pointer">
+              <i class="fa-solid fa-plus mr-1"></i>Guardar referencia
+            </button>
+          </div>
+
+          <div id="referencesList" class="space-y-2"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL (clic en los bordes grises = COMPILAR) -->
+    <main class="flex-1 overflow-y-auto custom-scroll px-2 sm:px-6 pt-2" id="workspaceArea"
+      title="Haz clic en el fondo gris para compilar ecuaciones y paginar">
+
+      <!-- VISTA 1: HOJA -->
+      <div id="viewEditor" class="block">
+        <div id="pagesZoomContainer">
+          <div id="pagesWrapper"></div>
+        </div>
+      </div>
+
+      <!-- VISTA 2: LATEX .TEX EDITABLE -->
+      <div id="viewLatex" class="hidden max-w-4xl mx-auto pb-14">
+        <div class="floating-shell overflow-hidden">
+          <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold font-mono"><i class="fa-solid fa-file-code mr-1.5"></i>documento.tex (editable)</span>
+              <span id="texUnsavedBadge" class="hidden text-[10px] font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Cambios pendientes</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="applyLatexChangesToSheet()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold cursor-pointer">
+                <i class="fa-solid fa-check mr-1"></i>Aplicar a la Hoja
+              </button>
+              <button onclick="resetLatexEditorFromState()" class="px-2.5 py-1.5 rounded-xl bg-zinc-200 hover:bg-zinc-300 text-zinc-900 text-xs font-medium cursor-pointer" title="Descartar cambios en .tex">
+                <i class="fa-solid fa-rotate-left"></i>
+              </button>
+              <button onclick="copyLatexCode()" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-700 text-white text-xs font-medium cursor-pointer">
+                <i class="fa-regular fa-copy mr-1"></i>Copiar
+              </button>
+              <button onclick="downloadTexOnly()" class="px-2.5 py-1.5 rounded-xl bg-zinc-200 hover:bg-zinc-300 text-zinc-900 text-xs font-medium cursor-pointer">
+                <i class="fa-solid fa-download mr-1"></i>.tex
+              </button>
+            </div>
+          </div>
+          <textarea id="latexEditableTextarea" spellcheck="false"
+            class="code-view w-full p-5 bg-zinc-950 text-zinc-100 min-h-[620px] border-none focus:outline-none resize-y block"></textarea>
+        </div>
+      </div>
+
+      <!-- VISTA 3: BIBTEX -->
+      <div id="viewBibtex" class="hidden max-w-4xl mx-auto pb-14">
+        <div class="floating-shell overflow-hidden">
+          <div class="px-4 py-3 flex items-center justify-between">
+            <span class="text-xs font-bold font-mono"><i class="fa-solid fa-book-bookmark mr-1.5"></i>bibliografia.bib</span>
+            <div class="flex gap-1.5">
+              <button onclick="copyBibtexCode()" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 text-white text-xs font-medium cursor-pointer"><i class="fa-regular fa-copy mr-1"></i>Copiar</button>
+              <button onclick="downloadBibOnly()" class="px-2.5 py-1.5 rounded-xl bg-zinc-200 text-zinc-900 text-xs font-medium cursor-pointer"><i class="fa-solid fa-download mr-1"></i>.bib</button>
+            </div>
+          </div>
+          <pre id="bibtexPreviewPre" class="code-view p-5 overflow-x-auto bg-zinc-950 text-amber-200 min-h-[540px] m-0"></pre>
+        </div>
+      </div>
+
+      <!-- VISTA 4: JSON -->
+      <div id="viewJson" class="hidden max-w-4xl mx-auto pb-14">
+        <div class="floating-shell overflow-hidden">
+          <div class="px-4 py-3 flex items-center justify-between">
+            <span class="text-xs font-bold font-mono"><i class="fa-solid fa-brackets-curly mr-1.5"></i>proyecto.json</span>
+            <button onclick="copyProjectJson()" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 text-white text-xs font-medium cursor-pointer"><i class="fa-regular fa-copy mr-1"></i>Copiar JSON</button>
+          </div>
+          <pre id="jsonPreviewPre" class="code-view p-5 overflow-x-auto bg-zinc-950 text-emerald-200 min-h-[540px] m-0"></pre>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Resumen discreto del documento (abajo a la izquierda) -->
+  <div id="docStatsPill" class="fixed bottom-5 left-5 z-40 floating-shell px-3 py-1.5 text-[11px] font-medium flex items-center gap-3 pointer-events-none">
+    <span id="statPages">1 pág.</span>
+    <span class="opacity-30">|</span>
+    <span id="statWords">0 palabras</span>
+    <span class="opacity-30">|</span>
+    <span id="statEquations">0 ec.</span>
+  </div>
+
+  <!-- Botón flotante del ojo (abajo a la derecha): vista previa limpia PDF -->
+  <button id="previewEyeBtn" onclick="togglePreviewMode()" title="Vista previa limpia (oculta controles y botones +)">
+    <i id="previewEyeIcon" class="fa-regular fa-eye"></i>
+    <span id="previewEyeLabel">Vista PDF</span>
+  </button>
+
+  <!-- Modal selector rápido de referencias cruzadas (\ref / \eqref) -->
+  <div id="refPickerModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="floating-shell bg-white w-full max-w-md p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold"><i class="fa-solid fa-link mr-1.5"></i>Insertar referencia cruzada</h3>
+        <button onclick="closeRefPickerModal()" class="ribbon-btn-sm"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="refPickerList" class="space-y-1.5 max-h-72 overflow-y-auto custom-scroll"></div>
+    </div>
+  </div>
+
+  <!-- Contenedor de Toasts -->
+  <div id="toastContainer" class="fixed bottom-20 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. CONSTANTES, ALMACENAMIENTO Y ESTADO GLOBAL
+     *    - Sin plantillas hardcodeadas: DEFAULT_TEMPLATES = []
+     *************************************************************************/
+    const STORAGE_KEY_TEMPLATES = 'latex_studio_templates_v4';
+    const STORAGE_KEY_DOC = 'latex_studio_current_doc_v4';
+    const STORAGE_KEY_DARK = 'latex_studio_dark_mode_v4';
+    const STORAGE_KEY_SIDEBAR = 'latex_studio_sidebar_open_v4';
+
+    const DEFAULT_TEMPLATES = [];
+
+    const GOOGLE_FONTS_CATALOG = [
+      { name: 'Georgia', family: "'Georgia', 'Times New Roman', serif", source: 'system', note: 'Clásica de sistema' },
+      { name: 'Source Serif 4', family: "'Source Serif 4', Georgia, serif", source: 'google', query: 'Source+Serif+4:ital,wght@0,400;0,700;1,400', note: 'Editorial' },
+      { name: 'EB Garamond', family: "'EB Garamond', Georgia, serif", source: 'google', query: 'EB+Garamond:ital,wght@0,400;0,700;1,400', note: 'Estilo libro' },
+      { name: 'Lora', family: "'Lora', Georgia, serif", source: 'google', query: 'Lora:ital,wght@0,400;0,700;1,400', note: 'Serif moderna' },
+      { name: 'Libre Baskerville', family: "'Libre Baskerville', Georgia, serif", source: 'google', query: 'Libre+Baskerville:ital,wght@0,400;0,700;1,400', note: 'Académica' },
+      { name: 'Merriweather', family: "'Merriweather', Georgia, serif", source: 'google', query: 'Merriweather:ital,wght@0,400;0,700;1,400', note: 'Alta legibilidad' },
+      { name: 'Inter', family: "'Inter', system-ui, sans-serif", source: 'google', query: 'Inter:wght@400;500;600;700', note: 'Sans-serif limpia' },
+      { name: 'IBM Plex Mono', family: "'IBM Plex Mono', monospace", source: 'google', query: 'IBM+Plex+Mono:wght@400;600', note: 'Monoespaciada' }
+    ];
+
+    let templates = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_TEMPLATES);
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+      } catch (e) {}
+      return [];
+    })();
+
+    function uid() { return 'b_' + Math.random().toString(36).slice(2, 9); }
+
+    function createBlankDocument() {
+      return {
+        template: null,
+        font: { name: 'Georgia', family: "'Georgia', 'Times New Roman', serif", source: 'system', query: '' },
+        references: [],
+        blocks: [
+          { id: uid(), type: 'heading', level: 1, text: 'Documento en blanco' },
+          { id: uid(), type: 'paragraph', html: 'Escribe aquí o pasa el cursor entre bloques para usar el botón <b>+</b>. Puedes insertar fórmulas ($E = mc^2$), tablas y <b>gráficos</b> (barras, dispersión con linealización, circular o código LaTeX).' }
+        ]
+      };
+    }
+
+    let docState = (() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_DOC);
+        if (saved) {
+          const p = JSON.parse(saved);
+          if (!Array.isArray(p.references)) p.references = [];
+          if (!Array.isArray(p.blocks)) p.blocks = [];
+          if (!p.font) p.font = { name: 'Georgia', family: "'Georgia', 'Times New Roman', serif", source: 'system', query: '' };
+          return p;
+        }
+      } catch (e) {}
+      return createBlankDocument();
+    })();
+
+    let currentView = 'editor';
+    let currentZoom = 1;
+    let editingRefIndex = -1;
+    let lastFocusedParagraphId = null;
+    let latexHasUnsavedChanges = false;
+    let activeInsertPopoverZone = null;
+    let draggedBlockId = null;
+
+    // Historial Deshacer / Rehacer
+    const undoStack = [];
+    const redoStack = [];
+    const MAX_HISTORY = 50;
+
+    function pushHistorySnapshot() {
+      undoStack.push(JSON.stringify(docState.blocks));
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+      redoStack.length = 0;
+      updateUndoRedoButtons();
+    }
+
+    function updateUndoRedoButtons() {
+      const u = document.getElementById('undoBtn');
+      const r = document.getElementById('redoBtn');
+      if (u) u.style.opacity = undoStack.length ? '1' : '0.35';
+      if (r) r.style.opacity = redoStack.length ? '1' : '0.35';
+    }
+
+    function undoAction() {
+      if (!undoStack.length) return;
+      redoStack.push(JSON.stringify(docState.blocks));
+      docState.blocks = JSON.parse(undoStack.pop());
+      updateUndoRedoButtons();
+      compileDocument(false);
+      persistDocument();
+      showToast('Cambio deshecho.', 'info');
+    }
+
+    function redoAction() {
+      if (!redoStack.length) return;
+      undoStack.push(JSON.stringify(docState.blocks));
+      docState.blocks = JSON.parse(redoStack.pop());
+      updateUndoRedoButtons();
+      compileDocument(false);
+      persistDocument();
+      showToast('Cambio rehecho.', 'info');
+    }
+
+    // Atajos globales: Ctrl+Z, Ctrl+Y, Ctrl+Enter (compilar), Ctrl+S (guardar), Esc
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAllInsertPopovers();
+        closeRefPickerModal();
+        if (document.body.classList.contains('preview-mode')) togglePreviewMode();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        if (currentView === 'latex' && latexHasUnsavedChanges) applyLatexChangesToSheet();
+        else compileDocument(true);
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        persistDocument(true);
+        return;
+      }
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'textarea' || tag === 'input') return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        if (undoStack.length > 0 && !e.target.isContentEditable) { e.preventDefault(); undoAction(); }
+      } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+        if (redoStack.length > 0 && !e.target.isContentEditable) { e.preventDefault(); redoAction(); }
+      }
+    });
+
+    // Aviso del navegador al cerrar o recargar la pestaña (tipo Desmos/GeoGebra)
+    window.onbeforeunload = function (e) {
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
+    };
+
+    function saveTemplatesToStorage() {
+      try { localStorage.setItem(STORAGE_KEY_TEMPLATES, JSON.stringify(templates)); }
+      catch (e) { showToast('No se pudieron guardar las plantillas.', 'error'); }
+    }
+
+    function persistDocument(manualSave = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY_DOC, JSON.stringify(docState));
+        if (manualSave) {
+          const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const lbl = document.getElementById('lastSavedLabel');
+          if (lbl) lbl.textContent = `Guardado a las ${now}`;
+          showToast(`Guardado en el navegador (${now}).`, 'success');
+        }
+      } catch (e) {}
+      updateFilenameUI();
+      updateDocStats();
+      if (currentView === 'bibtex') renderBibtexPreview();
+      if (currentView === 'json') renderJsonPreview();
+      if (currentView === 'latex' && !latexHasUnsavedChanges) {
+        document.getElementById('latexEditableTextarea').value = generateLatexDocument();
+      }
+    }
+
+    /*************************************************************************
+     * 2. UTILIDADES DE INTERFAZ, MÁRGENES, VISTA PREVIA (OJO) Y ESTADÍSTICAS
+     *************************************************************************/
+    function applyDarkMode(enabled) {
+      document.body.classList.toggle('dark-mode', enabled);
+      const icon = document.getElementById('darkModeIcon');
+      if (icon) icon.className = enabled ? 'fa-solid fa-sun text-amber-300' : 'fa-solid fa-moon';
+    }
+
+    function toggleDarkMode() {
+      const next = !document.body.classList.contains('dark-mode');
+      applyDarkMode(next);
+      try { localStorage.setItem(STORAGE_KEY_DARK, next ? '1' : '0'); } catch (e) {}
+    }
+
+    function toggleRibbon() {
+      const hidden = document.getElementById('ribbonBar').classList.toggle('hidden');
+      document.getElementById('toggleRibbonIcon').className = hidden ? 'fa-solid fa-chevron-down text-xs' : 'fa-solid fa-chevron-up text-xs';
+    }
+
+    function togglePreviewMode() {
+      const on = document.body.classList.toggle('preview-mode');
+      document.getElementById('previewEyeIcon').className = on ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+      document.getElementById('previewEyeLabel').textContent = on ? 'Salir vista PDF' : 'Vista PDF';
+      if (on) closeAllInsertPopovers();
+    }
+
+    function adjustZoom(delta) {
+      currentZoom = Math.min(1.6, Math.max(0.6, +(currentZoom + delta).toFixed(2)));
+      document.documentElement.style.setProperty('--paper-zoom', String(currentZoom));
+      document.getElementById('zoomLabel').textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = { info: 'bg-zinc-900 text-white', success: 'bg-emerald-800 text-white', error: 'bg-rose-800 text-white', warning: 'bg-amber-700 text-white' };
+      const icons = { info: 'fa-circle-info', success: 'fa-circle-check', error: 'fa-circle-exclamation', warning: 'fa-triangle-exclamation' };
+      el.className = `toast-enter pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-2xl shadow-lg text-xs font-medium ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s ease'; setTimeout(() => el.remove(), 260); }, 2400);
+    }
+
+    function setStatus(text, state = 'ok') {
+      const el = document.getElementById('statusIndicator');
+      if (!el) return;
+      const iconClass = state === 'editing' ? 'fa-pen text-sky-500' : state === 'dirty' ? 'fa-circle-exclamation text-amber-500' : 'fa-circle-check text-emerald-500';
+      el.innerHTML = `<i class="fa-solid ${iconClass} mr-1"></i>${escapeHtml(text)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function slugify(str) {
+      return String(str ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+    function sanitizeFilenamePart(str) {
+      return String(str ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+    }
+
+    // Convierte unidad CSS (cm, mm, in, pt, px) a píxeles para calcular paginación real
+    function cssUnitToPx(val, fallback = 83) {
+      const m = String(val || '').trim().match(/^([0-9.]+)\s*(cm|mm|in|pt|px)?$/i);
+      if (!m) return fallback;
+      const num = parseFloat(m[1]);
+      const unit = (m[2] || 'px').toLowerCase();
+      if (unit === 'cm') return num * 37.795;
+      if (unit === 'mm') return num * 3.7795;
+      if (unit === 'in') return num * 96;
+      if (unit === 'pt') return num * 1.333;
+      return num;
+    }
+
+    // Aplica márgenes e interlineado de la plantilla activa a la Hoja visual
+    function applyPageStyleFromTemplate() {
+      const tpl = docState.template;
+      const m = tpl?.latex?.margins;
+      let top = '2.2cm', bottom = '2.2cm', left = '2.2cm', right = '2.2cm';
+      if (typeof m === 'string' && m.trim()) {
+        top = bottom = left = right = m.trim();
+      } else if (m && typeof m === 'object') {
+        top = m.top || top;
+        bottom = m.bottom || bottom;
+        left = m.left || left;
+        right = m.right || right;
+      }
+      document.documentElement.style.setProperty('--page-pad-top', top);
+      document.documentElement.style.setProperty('--page-pad-bottom', bottom);
+      document.documentElement.style.setProperty('--page-pad-left', left);
+      document.documentElement.style.setProperty('--page-pad-right', right);
+
+      const lh = tpl?.latex?.lineHeight || 1.6;
+      document.documentElement.style.setProperty('--paper-line-height', String(lh));
+    }
+
+    function updateDocStats(pageCountOverride = null) {
+      const pages = pageCountOverride || document.querySelectorAll('#pagesWrapper .page').length || 1;
+      let words = 0;
+      let eqs = 0;
+      docState.blocks.forEach(b => {
+        if (b.type === 'equation') eqs++;
+        if (b.type === 'heading' && b.text) words += b.text.trim().split(/\s+/).filter(Boolean).length;
+        if (b.type === 'paragraph' && b.html) {
+          const txt = b.html.replace(/<[^>]*>/g, ' ').trim();
+          if (txt) words += txt.split(/\s+/).filter(Boolean).length;
+        }
+      });
+      document.getElementById('statPages').textContent = `${pages} ${pages === 1 ? 'pág.' : 'págs.'}`;
+      document.getElementById('statWords').textContent = `${words} palabras`;
+      document.getElementById('statEquations').textContent = `${eqs} ec.`;
+    }
+
+    /*************************************************************************
+     * 3. TIPOGRAFÍAS (GOOGLE FONTS + LOCAL)
+     *************************************************************************/
+    function applyDocumentFont(fontObj) {
+      if (!fontObj || !fontObj.family) return;
+      docState.font = fontObj;
+      if (fontObj.source === 'google' && fontObj.query) {
+        document.getElementById('dynamicGoogleFontLink').href = `https://fonts.googleapis.com/css2?family=${fontObj.query}&display=swap`;
+      }
+      document.documentElement.style.setProperty('--paper-font', fontObj.family);
+      const lbl = document.getElementById('activeFontLabel');
+      if (lbl) lbl.textContent = fontObj.name;
+      renderFontsCatalog();
+      persistDocument();
+    }
+
+    function renderFontsCatalog() {
+      const container = document.getElementById('fontsCatalogList');
+      if (!container) return;
+      const activeName = docState.font?.name || 'Georgia';
+      container.innerHTML = GOOGLE_FONTS_CATALOG.map(f => {
+        const isActive = f.name === activeName;
+        return `
+          <button type="button" onclick='applyDocumentFont(${JSON.stringify(f)})'
+            class="w-full text-left px-3 py-2 rounded-xl flex items-center justify-between transition cursor-pointer ${isActive ? 'bg-zinc-900 text-white' : 'bg-white hover:bg-zinc-100 text-zinc-900'}">
+            <div><div class="text-xs font-semibold">${escapeHtml(f.name)}</div><div class="text-[10px] ${isActive ? 'text-zinc-300' : 'text-zinc-500'}">${escapeHtml(f.note)}</div></div>
+            ${isActive ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+          </button>`;
+      }).join('');
+    }
+
+    function importGoogleFont() {
+      const raw = document.getElementById('customGoogleFontInput').value.trim();
+      if (!raw) { showToast('Escribe el nombre de la fuente o pega una URL.', 'warning'); return; }
+      if (raw.startsWith('http')) {
+        document.getElementById('dynamicGoogleFontLink').href = raw;
+        const m = raw.match(/family=([^:&]+)/);
+        const fontName = m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : 'Fuente Importada';
+        applyDocumentFont({ name: fontName, family: `'${fontName}', serif`, source: 'google-url', query: '' });
+      } else {
+        applyDocumentFont({ name: raw, family: `'${raw}', Georgia, serif`, source: 'google', query: `${raw.replace(/\s+/g, '+')}:ital,wght@0,400;0,700;1,400` });
+      }
+      document.getElementById('customGoogleFontInput').value = '';
+      showToast('Tipografía aplicada.', 'success');
+    }
+
+    document.getElementById('fontFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9 _-]/g, '');
+        const face = new FontFace(cleanName, await file.arrayBuffer());
+        await face.load();
+        document.fonts.add(face);
+        applyDocumentFont({ name: cleanName, family: `'${cleanName}', Georgia, serif`, source: 'local', query: '' });
+        showToast(`Fuente local "${cleanName}" cargada.`, 'success');
+      } catch (err) { showToast('No se pudo cargar la fuente.', 'error'); }
+      e.target.value = '';
+    });
+
+    /*************************************************************************
+     * 4. PLANTILLAS EXTERNAS (.tpl.json)
+     *************************************************************************/
+    function getResolvedBaseFilename() {
+      const tpl = docState.template;
+      if (!tpl) return 'documento';
+      const pattern = (tpl.filenamePattern || 'documento').trim();
+      const map = {};
+      if (Array.isArray(tpl.fields)) tpl.fields.forEach(f => { map[f.key] = f.value ?? f.default ?? ''; });
+      else if (tpl.fields) Object.assign(map, tpl.fields);
+      let res = pattern.replace(/\{(\w+)\}/g, (_, k) => sanitizeFilenamePart(map[k] || ''));
+      res = res.replace(/__+/g, '_').replace(/^_+|_+$/g, '');
+      return res || tpl.id || 'documento';
+    }
+
+    function updateFilenameUI() {
+      const name = getResolvedBaseFilename() + '.zip';
+      document.getElementById('resolvedFilenameDisplay').textContent = name;
+      document.getElementById('headerFilenameBadge').textContent = name;
+    }
+
+    function normalizeTemplateObject(raw) {
+      const name = raw.name || 'Plantilla sin nombre';
+      const id = raw.id ? slugify(raw.id) : (slugify(name) || 'plantilla-' + Date.now());
+      const fields = Array.isArray(raw.fields)
+        ? raw.fields.map(f => ({
+            key: f.key || slugify(f.label || 'campo').replace(/-/g, '_'),
+            label: f.label || f.key || 'Campo',
+            type: f.type || 'text',
+            default: f.default || '',
+            value: f.value !== undefined ? f.value : (f.default === 'today' ? new Date().toISOString().split('T')[0] : (f.default || ''))
+          }))
+        : [];
+      return {
+        schemaVersion: raw.schemaVersion || '1.0',
+        id, name,
+        category: raw.category || 'General',
+        description: raw.description || '',
+        filenamePattern: raw.filenamePattern || id,
+        mode: raw.mode === 'chapter' ? 'chapter' : 'document',
+        font: raw.font || null,
+        latex: {
+          documentClass: raw.latex?.documentClass || 'article',
+          options: Array.isArray(raw.latex?.options) ? raw.latex.options : ['11pt', 'letterpaper'],
+          margins: raw.latex?.margins || '2.2cm',
+          lineHeight: raw.latex?.lineHeight || 1.6,
+          language: raw.latex?.language || 'spanish',
+          packages: Array.isArray(raw.latex?.packages) ? raw.latex.packages : ['amsmath,amssymb', 'graphicx', 'float'],
+          bibStyle: raw.latex?.bibStyle || 'apacite',
+          extraPreamble: raw.latex?.extraPreamble || ''
+        },
+        header: { enabled: !!raw.header?.enabled, layout: raw.header?.layout || 'compact-grid' },
+        fields,
+        starterBlocks: Array.isArray(raw.starterBlocks) ? raw.starterBlocks : []
+      };
+    }
+
+    function renderTemplatesPanel() {
+      const list = document.getElementById('templatesListContainer');
+      const editorBox = document.getElementById('activeTemplateEditor');
+      document.getElementById('tplCountBadge').textContent = templates.length;
+
+      if (templates.length === 0) {
+        list.innerHTML = `<div class="soft-card text-center py-5 space-y-1.5"><i class="fa-solid fa-layer-group text-xl opacity-40"></i><div class="text-xs font-semibold">No hay plantillas cargadas</div><div class="text-[10px] opacity-70">Importa un <code>.tpl.json</code> o crea una nueva.</div></div>`;
+      } else {
+        list.innerHTML = templates.map((t, idx) => {
+          const isActive = docState.template && docState.template.id === t.id;
+          return `
+            <div class="soft-card space-y-1.5 ${isActive ? 'ring-2 ring-zinc-900' : ''}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0"><div class="text-xs font-bold truncate">${escapeHtml(t.name)}</div><div class="text-[10px] font-mono opacity-60 truncate">${escapeHtml(t.id)}.tpl.json</div></div>
+                <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-white text-zinc-700 shrink-0">${escapeHtml(t.category || 'General')}</span>
+              </div>
+              <div class="flex flex-wrap gap-1 pt-1">
+                <button onclick="applyTemplateByIndex(${idx})" class="flex-1 py-1 px-2 rounded-lg bg-zinc-900 hover:bg-zinc-700 text-white text-[10px] font-semibold cursor-pointer">Aplicar</button>
+                <button onclick="duplicateTemplate(${idx})" title="Duplicar" class="py-1 px-2 rounded-lg bg-white hover:bg-zinc-100 text-zinc-800 text-[10px] cursor-pointer"><i class="fa-regular fa-clone"></i></button>
+                <button onclick="exportTemplateByIndex(${idx})" title="Exportar .tpl.json" class="py-1 px-2 rounded-lg bg-white hover:bg-zinc-100 text-zinc-800 text-[10px] cursor-pointer"><i class="fa-solid fa-download"></i></button>
+                <button onclick="deleteTemplateByIndex(${idx})" title="Eliminar" class="py-1 px-2 rounded-lg bg-white hover:bg-rose-50 text-rose-700 text-[10px] cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      if (docState.template) {
+        editorBox.classList.remove('hidden');
+        const c = docState.template;
+        document.getElementById('tplName').value = c.name || '';
+        document.getElementById('tplCategory').value = c.category || '';
+        document.getElementById('tplMode').value = c.mode || 'document';
+        document.getElementById('tplFilenamePattern').value = c.filenamePattern || '';
+        document.getElementById('tplIdPreview').textContent = `Archivo repo: ${c.id}.tpl.json`;
+        document.getElementById('tplDocClass').value = c.latex?.documentClass || 'article';
+        const cm = c.latex?.margins;
+        if (cm && typeof cm === 'object') {
+          document.getElementById('tplMarginTop').value = cm.top || '2.2cm';
+          document.getElementById('tplMarginBottom').value = cm.bottom || '2.2cm';
+          document.getElementById('tplMarginLeft').value = cm.left || '2.2cm';
+          document.getElementById('tplMarginRight').value = cm.right || '2.2cm';
+        } else {
+          const mv = (typeof cm === 'string' && cm.trim()) ? cm.trim() : '2.2cm';
+          document.getElementById('tplMarginTop').value = mv;
+          document.getElementById('tplMarginBottom').value = mv;
+          document.getElementById('tplMarginLeft').value = mv;
+          document.getElementById('tplMarginRight').value = mv;
+        }
+        document.getElementById('tplLineHeight').value = c.latex?.lineHeight || 1.6;
+        document.getElementById('tplPackages').value = (c.latex?.packages || []).join(', ');
+        document.getElementById('tplHeaderEnabled').checked = !!c.header?.enabled;
+        renderTemplateDynamicFields();
+      } else {
+        editorBox.classList.add('hidden');
+      }
+      updateFilenameUI();
+    }
+
+    function renderTemplateDynamicFields() {
+      const container = document.getElementById('tplDynamicFieldsList');
+      const fields = docState.template?.fields || [];
+      if (fields.length === 0) { container.innerHTML = '<div class="text-[10px] opacity-60 italic">Sin campos configurados.</div>'; return; }
+      container.innerHTML = fields.map((f, idx) => `
+        <div class="bg-white rounded-xl p-2 space-y-1">
+          <div class="flex items-center gap-1">
+            <input type="text" value="${escapeHtml(f.label)}" oninput="updateTemplateFieldMeta(${idx}, 'label', this.value)" class="flex-1 text-[11px] font-semibold bg-transparent border-b border-zinc-200 focus:outline-none focus:border-black" />
+            <button onclick="removeTemplateDynamicField(${idx})" class="text-rose-600 text-[10px] px-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[9px] font-mono opacity-60">{${escapeHtml(f.key)}}</span>
+            <input type="${f.type === 'date' ? 'date' : 'text'}" value="${escapeHtml(f.value || '')}" oninput="updateTemplateFieldValue(${idx}, this.value)" class="flex-1 text-[11px] bg-zinc-50 rounded px-1.5 py-0.5 border border-zinc-200 focus:outline-none" />
+          </div>
+        </div>`).join('');
+    }
+
+    function addTemplateDynamicField() {
+      if (!docState.template) return;
+      const n = (docState.template.fields?.length || 0) + 1;
+      docState.template.fields.push({ key: `campo_${n}`, label: `Campo ${n}`, type: 'text', default: '', value: '' });
+      renderTemplateDynamicFields();
+      compileDocument(false);
+      persistDocument();
+    }
+    function removeTemplateDynamicField(idx) {
+      if (!docState.template) return;
+      docState.template.fields.splice(idx, 1);
+      renderTemplateDynamicFields();
+      compileDocument(false);
+      persistDocument();
+    }
+    function updateTemplateFieldMeta(idx, prop, val) {
+      const f = docState.template?.fields?.[idx];
+      if (!f) return;
+      f[prop] = val;
+      if (prop === 'label') f.key = slugify(val).replace(/-/g, '_') || `campo_${idx + 1}`;
+      compileDocument(false);
+      persistDocument();
+    }
+    function updateTemplateFieldValue(idx, val) {
+      const f = docState.template?.fields?.[idx];
+      if (!f) return;
+      f.value = val;
+      const span = document.querySelector(`[data-header-key="${f.key}"]`);
+      if (span) span.innerText = val;
+      persistDocument();
+    }
+
+    function createNewTemplate() {
+      const tpl = normalizeTemplateObject({
+        id: 'nueva-plantilla-' + Date.now().toString().slice(-4),
+        name: 'Nueva Plantilla',
+        category: 'General',
+        filenamePattern: '{curso}_{actividad}',
+        mode: 'document',
+        header: { enabled: true, layout: 'compact-grid' },
+        fields: [
+          { key: 'curso', label: 'Curso', type: 'text', default: '' },
+          { key: 'actividad', label: 'Actividad', type: 'text', default: '' },
+          { key: 'nombre', label: 'Nombre', type: 'text', default: '' },
+          { key: 'fecha', label: 'Fecha', type: 'date', default: 'today' }
+        ]
+      });
+      templates.push(tpl);
+      saveTemplatesToStorage();
+      docState.template = JSON.parse(JSON.stringify(tpl));
+      applyPageStyleFromTemplate();
+      renderTemplatesPanel();
+      compileDocument(false);
+      persistDocument();
+      showToast('Plantilla creada.', 'success');
+    }
+
+    function syncTemplateFormToState() {
+      if (!docState.template) return;
+      const c = docState.template;
+      c.name = document.getElementById('tplName').value;
+      c.id = slugify(c.name) || c.id;
+      c.category = document.getElementById('tplCategory').value;
+      c.mode = document.getElementById('tplMode').value;
+      c.filenamePattern = document.getElementById('tplFilenamePattern').value;
+      c.latex.documentClass = document.getElementById('tplDocClass').value || 'article';
+      const mt = document.getElementById('tplMarginTop').value.trim() || '2.2cm';
+      const mb = document.getElementById('tplMarginBottom').value.trim() || '2.2cm';
+      const ml = document.getElementById('tplMarginLeft').value.trim() || '2.2cm';
+      const mr = document.getElementById('tplMarginRight').value.trim() || '2.2cm';
+      c.latex.margins = (mt === mb && mb === ml && ml === mr) ? mt : { top: mt, bottom: mb, left: ml, right: mr };
+      c.latex.lineHeight = parseFloat(document.getElementById('tplLineHeight').value) || 1.6;
+      c.latex.packages = document.getElementById('tplPackages').value.split(',').map(s => s.trim()).filter(Boolean);
+      c.header.enabled = document.getElementById('tplHeaderEnabled').checked;
+      document.getElementById('tplIdPreview').textContent = `Archivo repo: ${c.id}.tpl.json`;
+      applyPageStyleFromTemplate();
+      compileDocument(false);
+      persistDocument();
+    }
+
+    function saveCurrentTemplate() {
+      if (!docState.template) return;
+      const idx = templates.findIndex(t => t.id === docState.template.id);
+      if (idx >= 0) templates[idx] = JSON.parse(JSON.stringify(docState.template));
+      else templates.push(JSON.parse(JSON.stringify(docState.template)));
+      saveTemplatesToStorage();
+      renderTemplatesPanel();
+      showToast('Plantilla guardada.', 'success');
+    }
+
+    function applyTemplateByIndex(idx) {
+      const tpl = templates[idx];
+      if (!tpl) return;
+      docState.template = JSON.parse(JSON.stringify(tpl));
+      if (tpl.font) applyDocumentFont(tpl.font);
+      applyPageStyleFromTemplate();
+      if (Array.isArray(tpl.starterBlocks) && tpl.starterBlocks.length > 0) {
+        const shouldLoadBlocks = docState.blocks.length <= 2
+          || confirm('Esta plantilla incluye bloques de ejemplo. ¿Quieres reemplazar el contenido actual de la hoja con la plantilla?');
+        if (shouldLoadBlocks) {
+          pushHistorySnapshot();
+          docState.blocks = tpl.starterBlocks.map(b => ({ ...JSON.parse(JSON.stringify(b)), id: uid() }));
+        }
+      }
+      renderTemplatesPanel();
+      switchView('editor');
+      compileDocument(false);
+      persistDocument();
+      showToast(`Plantilla "${tpl.name}" aplicada.`, 'success');
+    }
+
+    function duplicateTemplate(idx) {
+      const src = templates[idx];
+      if (!src) return;
+      const copy = JSON.parse(JSON.stringify(src));
+      copy.name = src.name + ' (Copia)';
+      copy.id = slugify(copy.name) + '-' + Date.now().toString().slice(-3);
+      templates.push(copy);
+      saveTemplatesToStorage();
+      renderTemplatesPanel();
+      showToast('Plantilla duplicada.', 'info');
+    }
+
+    function exportTemplateFile(tplObj) {
+      const cleanName = `${slugify(tplObj.id || tplObj.name) || 'plantilla'}.tpl.json`;
+      downloadTextFile(cleanName, JSON.stringify(tplObj, null, 2), 'application/json;charset=utf-8');
+    }
+    function exportActiveTemplateFile() { if (docState.template) exportTemplateFile(docState.template); }
+    function exportTemplateByIndex(idx) { if (templates[idx]) exportTemplateFile(templates[idx]); }
+
+    function deleteTemplateByIndex(idx) {
+      const removed = templates.splice(idx, 1)[0];
+      if (docState.template && removed && docState.template.id === removed.id) docState.template = null;
+      saveTemplatesToStorage();
+      applyPageStyleFromTemplate();
+      renderTemplatesPanel();
+      compileDocument(false);
+      persistDocument();
+      showToast('Plantilla eliminada.', 'info');
+    }
+
+    document.getElementById('tplFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const tpl = normalizeTemplateObject(JSON.parse(ev.target.result));
+          const idx = templates.findIndex(t => t.id === tpl.id);
+          if (idx >= 0) templates[idx] = tpl; else templates.push(tpl);
+          saveTemplatesToStorage();
+          docState.template = JSON.parse(JSON.stringify(tpl));
+          if (tpl.font) applyDocumentFont(tpl.font);
+          applyPageStyleFromTemplate();
+          renderTemplatesPanel();
+          compileDocument(false);
+          persistDocument();
+          showToast(`Plantilla "${tpl.name}" importada.`, 'success');
+        } catch (err) { showToast('El archivo .tpl.json no es válido.', 'error'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    async function loadTemplatesFromRepoIndex() {
+      const url = document.getElementById('repoIndexUrl').value.trim();
+      if (!url) { showToast('Escribe la ruta o URL del index.json.', 'warning'); return; }
+      try {
+        const res = await fetch(url);
+        const list = await res.json();
+        const items = Array.isArray(list) ? list : (list.templates || []);
+        const base = url.substring(0, url.lastIndexOf('/') + 1);
+        let n = 0;
+        for (const item of items) {
+          const fileUrl = typeof item === 'string' ? (item.startsWith('http') ? item : base + item) : (item.url || base + item.file);
+          const r = await fetch(fileUrl);
+          if (r.ok) {
+            const tpl = normalizeTemplateObject(await r.json());
+            const idx = templates.findIndex(t => t.id === tpl.id);
+            if (idx >= 0) templates[idx] = tpl; else templates.push(tpl);
+            n++;
+          }
+        }
+        saveTemplatesToStorage();
+        renderTemplatesPanel();
+        showToast(`Se cargaron ${n} plantillas.`, 'success');
+      } catch (err) { showToast('No se pudo leer el índice.', 'error'); }
+    }
+
+    /*************************************************************************
+     * 5. MOTOR DE GRÁFICOS (BARRAS, DISPERSIÓN + LINEALIZACIÓN, CIRCULAR, LATEX)
+     *************************************************************************/
+    function computeLinearRegression(points) {
+      const n = points.length;
+      if (n < 2) return null;
+      let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+      for (const p of points) { sumX += p.x; sumY += p.y; sumXY += p.x * p.y; sumXX += p.x * p.x; }
+      const denom = n * sumXX - sumX * sumX;
+      if (Math.abs(denom) < 1e-12) return null;
+      const m = (n * sumXY - sumX * sumY) / denom;
+      const b = (sumY - m * sumX) / n;
+      const meanY = sumY / n;
+      let ssTot = 0, ssRes = 0;
+      for (const p of points) {
+        const yHat = m * p.x + b;
+        ssTot += (p.y - meanY) ** 2;
+        ssRes += (p.y - yHat) ** 2;
+      }
+      const r2 = ssTot === 0 ? 1 : 1 - ssRes / ssTot;
+      return { m, b, r2 };
+    }
+
+    function buildChartSvgMarkup(block) {
+      const W = 540, H = 300;
+      const title = escapeHtml(block.title || '');
+      const xLabel = escapeHtml(block.xLabel || '');
+      const yLabel = escapeHtml(block.yLabel || '');
+      const rows = Array.isArray(block.data) ? block.data : [];
+
+      if (block.chartType === 'bar') {
+        const pad = { l: 58, r: 24, t: title ? 36 : 20, b: 52 };
+        const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+        const vals = rows.map(r => parseFloat(r.y) || 0);
+        const maxY = Math.max(...vals, 1) * 1.15;
+        const bw = rows.length ? (iw / rows.length) * 0.62 : 20;
+        const step = rows.length ? iw / rows.length : iw;
+        let bars = '';
+        rows.forEach((r, i) => {
+          const v = Math.max(0, parseFloat(r.y) || 0);
+          const bh = (v / maxY) * ih;
+          const x = pad.l + i * step + (step - bw) / 2;
+          const y = pad.t + ih - bh;
+          bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="#27272a" />`;
+          bars += `<text x="${(x + bw / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="10" fill="#000">${escapeHtml(String(v))}</text>`;
+          bars += `<text x="${(x + bw / 2).toFixed(1)}" y="${(pad.t + ih + 16).toFixed(1)}" text-anchor="middle" font-size="10" fill="#000">${escapeHtml(r.label || '')}</text>`;
+        });
+        let ticks = '';
+        for (let i = 0; i <= 4; i++) {
+          const yv = (maxY / 4) * i;
+          const yp = pad.t + ih - (yv / maxY) * ih;
+          ticks += `<line x1="${pad.l}" y1="${yp.toFixed(1)}" x2="${pad.l + iw}" y2="${yp.toFixed(1)}" stroke="#e4e4e7" stroke-width="1"/>`;
+          ticks += `<text x="${pad.l - 8}" y="${(yp + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="#000">${yv.toFixed(1)}</text>`;
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:540px;background:#fff;font-family:Georgia,serif;">
+          ${title ? `<text x="${W/2}" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">${title}</text>` : ''}
+          ${ticks}
+          <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${pad.t + ih}" stroke="#000" stroke-width="1.2"/>
+          <line x1="${pad.l}" y1="${pad.t + ih}" x2="${pad.l + iw}" y2="${pad.t + ih}" stroke="#000" stroke-width="1.2"/>
+          ${bars}
+          ${xLabel ? `<text x="${pad.l + iw/2}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#000">${xLabel}</text>` : ''}
+          ${yLabel ? `<text x="16" y="${pad.t + ih/2}" text-anchor="middle" font-size="11" fill="#000" transform="rotate(-90 16 ${pad.t + ih/2})">${yLabel}</text>` : ''}
+        </svg>`;
+      }
+
+      if (block.chartType === 'scatter') {
+        const pad = { l: 58, r: 24, t: title ? 36 : 20, b: 50 };
+        const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+        const pts = rows.map(r => ({ x: parseFloat(r.label), y: parseFloat(r.y) })).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
+        const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+        const minX = pts.length ? Math.min(...xs) : 0, maxX = pts.length ? Math.max(...xs) : 10;
+        const minY = pts.length ? Math.min(...ys) : 0, maxY = pts.length ? Math.max(...ys) : 10;
+        const spanX = (maxX - minX) || 1, spanY = (maxY - minY) || 1;
+        const xMinP = minX - spanX * 0.08, xMaxP = maxX + spanX * 0.08;
+        const yMinP = minY - spanY * 0.1, yMaxP = maxY + spanY * 0.12;
+        const sx = x => pad.l + ((x - xMinP) / (xMaxP - xMinP)) * iw;
+        const sy = y => pad.t + ih - ((y - yMinP) / (yMaxP - yMinP)) * ih;
+
+        let grid = '';
+        for (let i = 0; i <= 4; i++) {
+          const xv = xMinP + ((xMaxP - xMinP) / 4) * i;
+          const yv = yMinP + ((yMaxP - yMinP) / 4) * i;
+          grid += `<line x1="${sx(xv).toFixed(1)}" y1="${pad.t}" x2="${sx(xv).toFixed(1)}" y2="${pad.t + ih}" stroke="#e4e4e7"/>`;
+          grid += `<text x="${sx(xv).toFixed(1)}" y="${(pad.t + ih + 15).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#000">${xv.toFixed(2)}</text>`;
+          grid += `<line x1="${pad.l}" y1="${sy(yv).toFixed(1)}" x2="${pad.l + iw}" y2="${sy(yv).toFixed(1)}" stroke="#e4e4e7"/>`;
+          grid += `<text x="${pad.l - 7}" y="${(sy(yv) + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#000">${yv.toFixed(2)}</text>`;
+        }
+        const circles = pts.map(p => `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="3.6" fill="#000"/>`).join('');
+        let regSvg = '';
+        if (block.linearize && pts.length >= 2) {
+          const reg = computeLinearRegression(pts);
+          if (reg) {
+            const x1 = xMinP, x2 = xMaxP;
+            const y1 = reg.m * x1 + reg.b, y2 = reg.m * x2 + reg.b;
+            const sign = reg.b >= 0 ? '+' : '-';
+            regSvg = `<line x1="${sx(x1).toFixed(1)}" y1="${sy(y1).toFixed(1)}" x2="${sx(x2).toFixed(1)}" y2="${sy(y2).toFixed(1)}" stroke="#52525b" stroke-width="1.6" stroke-dasharray="5,3"/>`;
+            regSvg += `<rect x="${pad.l + 8}" y="${pad.t + 6}" width="185" height="32" rx="4" fill="#ffffff" stroke="#d4d4d8"/>`;
+            regSvg += `<text x="${pad.l + 15}" y="${pad.t + 20}" font-size="10" fill="#000">y = ${reg.m.toFixed(4)}x ${sign} ${Math.abs(reg.b).toFixed(4)}</text>`;
+            regSvg += `<text x="${pad.l + 15}" y="${pad.t + 33}" font-size="10" fill="#000">R² = ${reg.r2.toFixed(4)}</text>`;
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:540px;background:#fff;font-family:Georgia,serif;">
+          ${title ? `<text x="${W/2}" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#000">${title}</text>` : ''}
+          ${grid}
+          <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${pad.t + ih}" stroke="#000" stroke-width="1.2"/>
+          <line x1="${pad.l}" y1="${pad.t + ih}" x2="${pad.l + iw}" y2="${pad.t + ih}" stroke="#000" stroke-width="1.2"/>
+          ${regSvg}${circles}
+          ${xLabel ? `<text x="${pad.l + iw/2}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#000">${xLabel}</text>` : ''}
+          ${yLabel ? `<text x="16" y="${pad.t + ih/2}" text-anchor="middle" font-size="11" fill="#000" transform="rotate(-90 16 ${pad.t + ih/2})">${yLabel}</text>` : ''}
+        </svg>`;
+      }
+
+      if (block.chartType === 'pie') {
+        const shades = ['#18181b', '#404040', '#737373', '#a3a3a3', '#d4d4d4', '#52525b', '#e5e5e5'];
+        const total = rows.reduce((s, r) => s + Math.max(0, parseFloat(r.y) || 0), 0) || 1;
+        const cx = 165, cy = title ? 162 : 148, R = 104;
+        let angle = -Math.PI / 2;
+        let slices = '', legend = '';
+        const mode = block.pieLabelMode || 'both';
+        rows.forEach((r, i) => {
+          const v = Math.max(0, parseFloat(r.y) || 0);
+          const frac = v / total;
+          const pctTxt = `${(frac * 100).toFixed(1)}%`;
+          const next = angle + frac * Math.PI * 2;
+          const mid = (angle + next) / 2;
+          const pop = (parseInt(block.highlightSlice, 10) === i) ? 6 : 0;
+          const ox = Math.cos(mid) * pop, oy = Math.sin(mid) * pop;
+          const x1 = cx + ox + Math.cos(angle) * R, y1 = cy + oy + Math.sin(angle) * R;
+          const x2 = cx + ox + Math.cos(next) * R, y2 = cy + oy + Math.sin(next) * R;
+          const large = frac > 0.5 ? 1 : 0;
+          const fill = shades[i % shades.length];
+          // Sin texto encima de las porciones: solo en la leyenda lateral
+          slices += `<path d="M ${(cx+ox).toFixed(1)} ${(cy+oy).toFixed(1)} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${R} ${R} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${fill}" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>`;
+          const legStartY = (title ? 162 : 148) - ((rows.length - 1) * 14);
+          const legY = legStartY + i * 28;
+          const metricTxt = mode === 'percent' ? pctTxt : (mode === 'value' ? String(v) : `${v} (${pctTxt})`);
+          legend += `<rect x="308" y="${legY - 9}" width="12" height="12" rx="3" fill="${fill}" stroke="#000" stroke-width="0.35"/>`;
+          legend += `<text x="328" y="${legY + 1}" font-size="11" font-weight="600" fill="#09090b">${escapeHtml(r.label || '')}</text>`;
+          legend += `<text x="518" y="${legY + 1}" text-anchor="end" font-size="10.5" fill="#3f3f46">${escapeHtml(metricTxt)}</text>`;
+          if (i < rows.length - 1) {
+            legend += `<line x1="308" y1="${legY + 12}" x2="518" y2="${legY + 12}" stroke="#e4e4e7" stroke-width="0.8"/>`;
+          }
+          angle = next;
+        });
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:540px;background:#fff;font-family:Georgia,serif;">
+          ${title ? `<text x="${W/2}" y="24" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#09090b">${title}</text>` : ''}
+          ${slices}${legend}
+        </svg>`;
+      }
+
+      return '';
+    }
+
+    function downloadChartSvgOrPng(blockId, format = 'svg') {
+      const b = docState.blocks.find(x => x.id === blockId);
+      if (!b || b.chartType === 'latex') return;
+      const svgMarkup = buildChartSvgMarkup(b);
+      if (format === 'svg') {
+        downloadTextFile(`${b.label || 'grafico'}.svg`, svgMarkup, 'image/svg+xml;charset=utf-8');
+        return;
+      }
+      const img = new Image();
+      const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080; canvas.height = 600;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        const a = document.createElement('a');
+        a.download = `${b.label || 'grafico'}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast('Gráfico PNG descargado.', 'success');
+      };
+      img.src = url;
+    }
+
+    function chartToLatex(block) {
+      if (block.chartType === 'latex') {
+        return `\n${(block.customLatex || '').trim()}\n`;
+      }
+      const title = escapeLatexPreservingMath(block.title || '');
+      const xLbl = escapeLatexPreservingMath(block.xLabel || '');
+      const yLbl = escapeLatexPreservingMath(block.yLabel || '');
+      const rows = Array.isArray(block.data) ? block.data : [];
+      const lbl = block.label ? `  \\label{${block.label}}\n` : '';
+      const cap = block.title ? `  \\caption{${title}}\n` : '';
+
+      if (block.chartType === 'bar') {
+        const coords = rows.map(r => `(${r.label || 'Item'}, ${parseFloat(r.y) || 0})`).join(' ');
+        const symCoords = rows.map(r => r.label || 'Item').join(',');
+        return `\n\\begin{figure}[H]\n  \\centering\n  \\begin{tikzpicture}\n    \\begin{axis}[ybar, bar width=18pt, width=0.82\\textwidth, height=6.5cm, symbolic x coords={${symCoords}}, xtick=data, xlabel={${xLbl}}, ylabel={${yLbl}}, nodes near coords, ymin=0]\n      \\addplot[fill=black!75] coordinates { ${coords} };\n    \\end{axis}\n  \\end{tikzpicture}\n${cap}${lbl}\\end{figure}\n`;
+      }
+
+      if (block.chartType === 'scatter') {
+        const pts = rows.map(r => ({ x: parseFloat(r.label), y: parseFloat(r.y) })).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
+        const coords = pts.map(p => `(${p.x}, ${p.y})`).join(' ');
+        let regPlot = '';
+        if (block.linearize && pts.length >= 2) {
+          const reg = computeLinearRegression(pts);
+          if (reg) {
+            const minX = Math.min(...pts.map(p => p.x)), maxX = Math.max(...pts.map(p => p.x));
+            regPlot = `\n      \\addplot[domain=${minX}:${maxX}, dashed, thick, black!65] {${reg.m.toFixed(5)}*x + (${reg.b.toFixed(5)})};\n      \\addlegendentry{$y = ${reg.m.toFixed(4)}x ${reg.b >= 0 ? '+' : '-'} ${Math.abs(reg.b).toFixed(4)}$, $R^2=${reg.r2.toFixed(4)}$}`;
+          }
+        }
+        const dataLegend = regPlot ? '\n      \\addlegendentry{Datos}' : '';
+        return `\n\\begin{figure}[H]\n  \\centering\n  \\begin{tikzpicture}\n    \\begin{axis}[width=0.82\\textwidth, height=6.5cm, xlabel={${xLbl}}, ylabel={${yLbl}}, grid=major, legend pos=north west]\n      \\addplot[only marks, mark=*, black] coordinates { ${coords} };${dataLegend}${regPlot}\n    \\end{axis}\n  \\end{tikzpicture}\n${cap}${lbl}\\end{figure}\n`;
+      }
+
+      if (block.chartType === 'pie') {
+        const total = rows.reduce((s, r) => s + Math.max(0, parseFloat(r.y) || 0), 0) || 1;
+        let a = 0;
+        const shades = ['black!85', 'black!65', 'black!45', 'black!30', 'black!18', 'black!55'];
+        const parts = rows.map((r, i) => {
+          const v = Math.max(0, parseFloat(r.y) || 0);
+          const pct = (v / total) * 100;
+          const next = a + (v / total) * 360;
+          const mid = (a + next) / 2;
+          const out = `    \\filldraw[fill=${shades[i % shades.length]}, draw=white, thick] (0,0) -- (${a.toFixed(1)}:2.4) arc (${a.toFixed(1)}:${next.toFixed(1)}:2.4) -- cycle;\n    \\node at (${mid.toFixed(1)}:3.1) {\\small ${escapeLatexText(r.label || '')} (${pct.toFixed(1)}\\%)};`;
+          a = next;
+          return out;
+        }).join('\n');
+        return `\n\\begin{figure}[H]\n  \\centering\n  \\begin{tikzpicture}\n${parts}\n  \\end{tikzpicture}\n${cap}${lbl}\\end{figure}\n`;
+      }
+      return '';
+    }
+
+    function pasteTabularDataPrompt(callback) {
+      const sample = prompt('Pega aquí tus datos copiados de Excel / Google Sheets (columnas separadas por tabulación o coma, una fila por línea):');
+      if (!sample) return;
+      const lines = sample.trim().split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = lines.map(l => l.split(/\t|;/).length > 1 ? l.split(/\t|;/).map(c => c.trim()) : l.split(',').map(c => c.trim()));
+      if (parsed.length > 0) callback(parsed);
+    }
+
+    /*************************************************************************
+     * 6. ENCABEZADO, BLOQUES, DRAG & DROP, TABLAS (TAB) Y BOTÓN "+"
+     *************************************************************************/
+    function buildCompactHeaderElement() {
+      const tpl = docState.template;
+      if (!tpl || !tpl.header?.enabled || !Array.isArray(tpl.fields) || tpl.fields.length === 0) return null;
+      const div = document.createElement('div');
+      div.className = 'mb-5 pb-2.5 border-b-2 border-black text-[0.88rem] leading-snug text-black';
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1';
+      tpl.fields.forEach(f => {
+        const item = document.createElement('div');
+        item.innerHTML = `<b>${escapeHtml(f.label)}:</b> `;
+        const span = document.createElement('span');
+        span.contentEditable = 'true';
+        span.setAttribute('data-header-key', f.key);
+        span.innerText = f.value || '';
+        span.addEventListener('input', () => { f.value = span.innerText.trim(); persistDocument(); });
+        item.appendChild(span);
+        grid.appendChild(item);
+      });
+      div.appendChild(grid);
+      return div;
+    }
+
+    // Mapa global de etiquetas, tipos y numeración sincronizada para \ref, \eqref y \cite
+    window._refMap = {};
+    window._refMetaMap = {};
+    window._eqNumMap = {};
+
+    function getTableDisplayName() {
+      const preamble = docState.template?.latex?.extraPreamble || '';
+      const m = preamble.match(/\\renewcommand\{\\tablename\}\{([^}]+)\}/);
+      return m ? m[1].trim() : 'Tabla';
+    }
+
+    function buildReferenceAndSectionMap() {
+      const preamble = docState.template?.latex?.extraPreamble || '';
+      const eqBySec = /\\numberwithin\{equation\}\{section\}/.test(preamble);
+      const tabBySec = /\\numberwithin\{table\}\{section\}/.test(preamble);
+      const figBySec = /\\numberwithin\{figure\}\{section\}/.test(preamble);
+      const tableName = getTableDisplayName();
+
+      let sec = 0, eq = 0, tab = 0, fig = 0;
+      const refMap = {};
+      const refMetaMap = {};
+      const eqNumMap = {};
+
+      (docState.blocks || []).forEach(b => {
+        if (b.type === 'heading' && b.level === 1) {
+          sec += 1;
+          if (eqBySec) eq = 0;
+          if (tabBySec) tab = 0;
+          if (figBySec) fig = 0;
+        } else if (b.type === 'equation' && b.numbered) {
+          eq += 1;
+          const labelNum = eqBySec && sec > 0 ? `${sec}.${eq}` : `${eq}`;
+          eqNumMap[b.id] = labelNum;
+          if (b.label && b.label.trim()) {
+            const lbl = b.label.trim();
+            refMap[lbl] = labelNum;
+            refMetaMap[lbl] = {
+              label: lbl,
+              refKind: 'equation',
+              typeLabel: 'Ecuación',
+              num: labelNum,
+              display: `Ecuación (${labelNum})`,
+              cmd: `\\eqref{${lbl}}`,
+              insertText: `Ecuación \\eqref{${lbl}}`
+            };
+          }
+        } else if (b.type === 'table') {
+          tab += 1;
+          const labelNum = tabBySec && sec > 0 ? `${sec}.${tab}` : `${tab}`;
+          if (b.label && b.label.trim()) {
+            const lbl = b.label.trim();
+            refMap[lbl] = labelNum;
+            refMetaMap[lbl] = {
+              label: lbl,
+              refKind: 'table',
+              typeLabel: tableName,
+              num: labelNum,
+              display: `${tableName} ${labelNum}`,
+              cmd: `\\ref{${lbl}}`,
+              insertText: `${tableName} \\ref{${lbl}}`
+            };
+          }
+        } else if (b.type === 'image' || b.type === 'chart') {
+          fig += 1;
+          const labelNum = figBySec && sec > 0 ? `${sec}.${fig}` : `${fig}`;
+          if (b.label && b.label.trim()) {
+            const lbl = b.label.trim();
+            refMap[lbl] = labelNum;
+            refMetaMap[lbl] = {
+              label: lbl,
+              refKind: 'figure',
+              typeLabel: 'Figura',
+              num: labelNum,
+              display: `Figura ${labelNum}`,
+              cmd: `\\ref{${lbl}}`,
+              insertText: `Figura \\ref{${lbl}}`
+            };
+          }
+        }
+      });
+
+      window._refMap = refMap;
+      window._refMetaMap = refMetaMap;
+      window._eqNumMap = eqNumMap;
+    }
+
+    function formatSingleCitation(key) {
+      const ref = (docState.references || []).find(r => (r.key || '').trim() === key);
+      if (!ref) return null;
+      const year = (ref.year || 's. f.').trim();
+      const rawAuthor = (ref.author || '').trim();
+      if (!rawAuthor) return `${key}, ${year}`;
+      const authors = rawAuthor.split(/\s+and\s+/i).map(a => a.trim()).filter(Boolean);
+      const getSurname = (a) => a.includes(',') ? a.split(',')[0].trim() : (a.split(/\s+/).pop() || a);
+      if (authors.length === 1) return `${getSurname(authors[0])}, ${year}`;
+      if (authors.length === 2) return `${getSurname(authors[0])} & ${getSurname(authors[1])}, ${year}`;
+      return `${getSurname(authors[0])} et al., ${year}`;
+    }
+
+    function renderInlineLatexTokens(el) {
+      const tokenRe = /\\(cite|citep|citet|eqref|ref)\{([^}]+)\}/g;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.parentElement) return NodeFilter.FILTER_REJECT;
+          if (node.parentElement.closest('.katex, .katex-html, .katex-mathml')) return NodeFilter.FILTER_REJECT;
+          return tokenRe.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const textNodes = [];
+      let cur;
+      while ((cur = walker.nextNode())) {
+        tokenRe.lastIndex = 0;
+        textNodes.push(cur);
+      }
+
+      textNodes.forEach(node => {
+        tokenRe.lastIndex = 0;
+        const frag = document.createDocumentFragment();
+        const text = node.nodeValue;
+        let lastIdx = 0, match;
+        while ((match = tokenRe.exec(text)) !== null) {
+          if (match.index > lastIdx) frag.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
+          const cmd = match[1];
+          const arg = match[2].trim();
+          const span = document.createElement('span');
+          if (cmd === 'eqref' || cmd === 'ref') {
+            const num = window._refMap[arg];
+            if (num) {
+              span.className = 'rendered-ref';
+              span.textContent = cmd === 'eqref' ? `(${num})` : num;
+              span.title = match[0];
+            } else {
+              span.className = 'rendered-missing';
+              span.textContent = '[?]';
+              span.title = `Etiqueta no encontrada: ${arg}`;
+            }
+          } else {
+            const keys = arg.split(',').map(k => k.trim()).filter(Boolean);
+            const formatted = keys.map(formatSingleCitation);
+            if (formatted.every(Boolean)) {
+              span.className = 'rendered-cite';
+              span.textContent = `(${formatted.join('; ')})`;
+              span.title = match[0];
+            } else {
+              span.className = 'rendered-missing';
+              span.textContent = `[?]`;
+              span.title = `Cita no encontrada: ${arg}`;
+            }
+          }
+          frag.appendChild(span);
+          lastIdx = tokenRe.lastIndex;
+        }
+        if (lastIdx < text.length) frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+        node.parentNode.replaceChild(frag, node);
+      });
+    }
+
+    function renderKaTeXInElement(el) {
+      if (typeof renderMathInElement === 'function') {
+        try {
+          renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false });
+        } catch (e) {}
+      }
+      renderInlineLatexTokens(el);
+    }
+
+    function bindKaTeXEditableCell(el, getRaw, setRaw) {
+      el.innerHTML = escapeHtml(getRaw() || '');
+      el.classList.add('is-compiled');
+      renderKaTeXInElement(el);
+      el.addEventListener('focus', () => {
+        if (el.classList.contains('is-compiled')) {
+          el.classList.remove('is-compiled');
+          el.innerText = getRaw() || '';
+          setStatus('Editando...', 'editing');
+        }
+      });
+      el.addEventListener('input', () => { setRaw(el.innerText); persistDocument(); });
+      el.addEventListener('blur', () => {
+        setRaw(el.innerText);
+        el.innerHTML = escapeHtml(getRaw() || '');
+        el.classList.add('is-compiled');
+        renderKaTeXInElement(el);
+        persistDocument();
+        setStatus('Compilado ✓', 'ok');
+      });
+    }
+
+    function getBlockLabel(b) {
+      return b.type === 'heading' ? `H${b.level}` : b.type === 'paragraph' ? 'Párrafo' : b.type === 'equation' ? 'Ecuación' : b.type === 'table' ? 'Tabla' : b.type === 'chart' ? 'Gráfico' : b.type === 'image' ? 'Imagen' : 'Salto';
+    }
+
+    function createInsertBetweenZone(insertIndex) {
+      const zone = document.createElement('div');
+      zone.className = 'block-insert-zone';
+      zone.innerHTML = `<div class="block-insert-line"></div><button type="button" class="block-insert-btn" title="Insertar aquí"><i class="fa-solid fa-plus"></i></button>`;
+      zone.querySelector('.block-insert-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeAllInsertPopovers();
+        zone.classList.add('menu-open');
+        activeInsertPopoverZone = zone;
+        const pop = document.createElement('div');
+        pop.className = 'insert-popover';
+        const opts = [
+          { icon: 'fa-paragraph', label: 'Párrafo', action: () => insertBlockAt(insertIndex, 'paragraph') },
+          { icon: 'fa-heading', label: 'Sección H1', action: () => insertBlockAt(insertIndex, 'heading', { level: 1 }) },
+          { icon: 'fa-heading', label: 'Subsec. H2', action: () => insertBlockAt(insertIndex, 'heading', { level: 2 }) },
+          { icon: 'fa-heading', label: 'Subsub. H3', action: () => insertBlockAt(insertIndex, 'heading', { level: 3 }) },
+          { icon: 'fa-square-root-variable', label: 'Ecuación', action: () => insertBlockAt(insertIndex, 'equation') },
+          { icon: 'fa-table', label: 'Tabla', action: () => insertBlockAt(insertIndex, 'table') },
+          { icon: 'fa-chart-column', label: 'Gráfico', action: () => insertBlockAt(insertIndex, 'chart') },
+          { icon: 'fa-image', label: 'Imagen', action: () => triggerImageFileInput(insertIndex) },
+          { icon: 'fa-scissors', label: 'Salto', action: () => insertBlockAt(insertIndex, 'pagebreak') }
+        ];
+        opts.forEach(o => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.innerHTML = `<i class="fa-solid ${o.icon} text-sm"></i><span>${o.label}</span>`;
+          btn.addEventListener('click', (ev) => { ev.stopPropagation(); closeAllInsertPopovers(); o.action(); });
+          pop.appendChild(btn);
+        });
+        zone.appendChild(pop);
+      });
+      return zone;
+    }
+
+    function closeAllInsertPopovers() {
+      document.querySelectorAll('.insert-popover').forEach(p => p.remove());
+      document.querySelectorAll('.block-insert-zone.menu-open').forEach(z => z.classList.remove('menu-open'));
+      activeInsertPopoverZone = null;
+    }
+    document.addEventListener('click', () => { if (activeInsertPopoverZone) closeAllInsertPopovers(); });
+
+    function duplicateBlock(id) {
+      const idx = docState.blocks.findIndex(b => b.id === id);
+      if (idx === -1) return;
+      pushHistorySnapshot();
+      const copy = JSON.parse(JSON.stringify(docState.blocks[idx]));
+      copy.id = uid();
+      if (copy.label) copy.label = copy.label + '_copia';
+      docState.blocks.splice(idx + 1, 0, copy);
+      compileDocument(false);
+      persistDocument();
+      showToast('Bloque duplicado.', 'info');
+    }
+
+    function toggleChartControls(id) {
+      const b = docState.blocks.find(x => x.id === id);
+      if (!b || b.type !== 'chart') return;
+      b.controlsOpen = !b.controlsOpen;
+      compileDocument(false);
+      persistDocument();
+    }
+
+    function createBlockElement(block, index, eqCounterObj) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'doc-block px-2 py-1';
+      wrapper.setAttribute('data-block-id', block.id);
+      wrapper.draggable = false;
+
+      // Drag & Drop entre bloques (solo desde el ícono de agarre)
+      wrapper.addEventListener('dragstart', (e) => {
+        if (wrapper.draggable !== true) { e.preventDefault(); return; }
+        draggedBlockId = block.id;
+        wrapper.classList.add('is-dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      wrapper.addEventListener('dragend', () => {
+        wrapper.draggable = false;
+        draggedBlockId = null;
+        wrapper.classList.remove('is-dragging');
+        document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+      });
+      wrapper.addEventListener('dragover', (e) => {
+        if (!draggedBlockId || draggedBlockId === block.id) return;
+        e.preventDefault();
+        wrapper.classList.add('drag-over');
+      });
+      wrapper.addEventListener('dragleave', () => wrapper.classList.remove('drag-over'));
+      wrapper.addEventListener('drop', (e) => {
+        e.preventDefault();
+        wrapper.classList.remove('drag-over');
+        if (!draggedBlockId || draggedBlockId === block.id) return;
+        const fromIdx = docState.blocks.findIndex(b => b.id === draggedBlockId);
+        const toIdx = docState.blocks.findIndex(b => b.id === block.id);
+        if (fromIdx === -1 || toIdx === -1) return;
+        pushHistorySnapshot();
+        const [moved] = docState.blocks.splice(fromIdx, 1);
+        docState.blocks.splice(toIdx, 0, moved);
+        compileDocument(false);
+        persistDocument();
+      });
+
+      // Barra flotante del bloque (arrastrar, subir, bajar, duplicar, eliminar)
+      const toolbar = document.createElement('div');
+      toolbar.className = 'block-toolbar absolute -top-3.5 right-2 flex items-center gap-0.5 bg-white px-1.5 py-0.5 z-10 text-[11px] font-sans';
+      toolbar.innerHTML = `
+        <span class="drag-handle px-1 text-zinc-400 cursor-grab active:cursor-grabbing" title="Arrastrar bloque"><i class="fa-solid fa-grip-vertical"></i></span>
+        <span class="px-1 text-zinc-500 font-semibold uppercase text-[9px]">${getBlockLabel(block)}</span>
+        <button type="button" onclick="moveBlock('${block.id}', -1)" ${index === 0 ? 'disabled class="opacity-30 px-1"' : 'class="px-1 text-zinc-600 hover:text-black cursor-pointer"'} title="Subir"><i class="fa-solid fa-arrow-up"></i></button>
+        <button type="button" onclick="moveBlock('${block.id}', 1)" ${index === docState.blocks.length - 1 ? 'disabled class="opacity-30 px-1"' : 'class="px-1 text-zinc-600 hover:text-black cursor-pointer"'} title="Bajar"><i class="fa-solid fa-arrow-down"></i></button>
+        ${block.type === 'chart' ? `<button type="button" onclick="toggleChartControls('${block.id}')" class="px-1 text-zinc-600 hover:text-black cursor-pointer" title="Mostrar/Ocultar opciones del gráfico"><i class="fa-solid fa-sliders"></i></button>` : ''}
+        <button type="button" onclick="duplicateBlock('${block.id}')" class="px-1 text-zinc-600 hover:text-black cursor-pointer" title="Duplicar bloque"><i class="fa-regular fa-clone"></i></button>
+        <button type="button" onclick="deleteBlock('${block.id}')" class="px-1 text-zinc-500 hover:text-rose-700 cursor-pointer" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button>
+      `;
+      wrapper.appendChild(toolbar);
+      const dragHandle = toolbar.querySelector('.drag-handle');
+      dragHandle.addEventListener('mousedown', () => { wrapper.draggable = true; });
+      dragHandle.addEventListener('mouseup', () => { wrapper.draggable = false; });
+      dragHandle.addEventListener('mouseleave', () => { if (!draggedBlockId) wrapper.draggable = false; });
+
+      if (block.type === 'heading') {
+        const el = document.createElement(block.level === 1 ? 'h1' : block.level === 2 ? 'h2' : 'h3');
+        el.className = block.level === 1 ? 'doc-h1' : block.level === 2 ? 'doc-h2' : 'doc-h3';
+        el.contentEditable = 'true';
+        el.setAttribute('data-placeholder', `Encabezado nivel ${block.level}...`);
+        bindKaTeXEditableCell(el, () => block.text || '', v => { block.text = v; });
+        wrapper.appendChild(el);
+      }
+
+      else if (block.type === 'paragraph') {
+        const el = document.createElement('div');
+        el.className = 'doc-paragraph is-compiled';
+        el.contentEditable = 'true';
+        el.setAttribute('data-placeholder', 'Escribe aquí... ($...$ para ecuaciones, \\cite{clave} para citas)');
+        el.innerHTML = block.html !== undefined ? block.html : (block.text || '');
+        block.html = el.innerHTML;
+        renderKaTeXInElement(el);
+        el.addEventListener('focus', () => {
+          lastFocusedParagraphId = block.id;
+          if (el.classList.contains('is-compiled')) { el.classList.remove('is-compiled'); el.innerHTML = block.html || ''; setStatus('Editando...', 'editing'); }
+        });
+        el.addEventListener('input', () => { block.html = el.innerHTML; persistDocument(); });
+        el.addEventListener('blur', () => { block.html = el.innerHTML; el.classList.add('is-compiled'); renderKaTeXInElement(el); persistDocument(); setStatus('Compilado ✓', 'ok'); });
+        wrapper.appendChild(el);
+      }
+
+      else if (block.type === 'equation') {
+        const eqBox = document.createElement('div');
+        eqBox.className = 'space-y-1 my-1';
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-3';
+        const mf = document.createElement('math-field');
+        mf.value = block.latex || '';
+        mf.setAttribute('virtual-keyboard-mode', 'onfocus');
+        mf.setAttribute('smart-fence', 'true');
+        mf.setAttribute('smart-superscript', 'true');
+        mf.addEventListener('input', () => { block.latex = mf.value; persistDocument(); });
+        row.appendChild(mf);
+        if (block.numbered) {
+          eqCounterObj.count += 1;
+          const num = document.createElement('span');
+          num.className = 'eq-number-label shrink-0';
+          const mappedNum = window._eqNumMap[block.id] || `${eqCounterObj.count}`;
+          num.textContent = `(${mappedNum})`;
+          row.appendChild(num);
+        }
+        const ctrls = document.createElement('div');
+        ctrls.className = 'eq-controls flex flex-col items-end gap-1 shrink-0 font-sans';
+        const chk = document.createElement('label');
+        chk.className = 'flex items-center gap-1 text-[10px] text-zinc-700 cursor-pointer';
+        chk.innerHTML = `<input type="checkbox" ${block.numbered ? 'checked' : ''} /> Num.`;
+        chk.querySelector('input').addEventListener('change', e => { block.numbered = e.target.checked; compileDocument(false); persistDocument(); });
+        ctrls.appendChild(chk);
+        const kb = document.createElement('button');
+        kb.type = 'button';
+        kb.className = 'text-[10px] px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-800 cursor-pointer';
+        kb.innerHTML = '<i class="fa-regular fa-keyboard mr-1"></i>Símbolos';
+        kb.addEventListener('click', () => { mf.focus(); if (window.mathVirtualKeyboard) window.mathVirtualKeyboard.show(); });
+        ctrls.appendChild(kb);
+        row.appendChild(ctrls);
+        eqBox.appendChild(row);
+        const lblRow = document.createElement('div');
+        lblRow.className = 'block-meta-controls flex items-center justify-end gap-1.5 font-sans text-[10px] text-zinc-500';
+        lblRow.innerHTML = `<span>\\label{</span><input type="text" value="${escapeHtml(block.label || '')}" placeholder="eq:nombre" class="w-28 border border-zinc-300 rounded px-1.5 py-0.5 font-mono text-zinc-800 bg-white focus:outline-none" /><span>}</span>`;
+        lblRow.querySelector('input').addEventListener('input', e => { block.label = e.target.value.trim(); persistDocument(); });
+        lblRow.querySelector('input').addEventListener('blur', () => compileDocument(false));
+        eqBox.appendChild(lblRow);
+        wrapper.appendChild(eqBox);
+      }
+
+      else if (block.type === 'table') {
+        const wrap = document.createElement('div');
+        wrap.className = 'space-y-1.5 my-1';
+        const ctrls = document.createElement('div');
+        ctrls.className = 'table-controls flex flex-wrap items-center gap-1.5 font-sans text-[11px]';
+        ctrls.innerHTML = `
+          <button type="button" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 cursor-pointer" onclick="tableAddRow('${block.id}')">+ Fila</button>
+          <button type="button" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 cursor-pointer" onclick="tableRemoveRow('${block.id}')">− Fila</button>
+          <button type="button" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 cursor-pointer" onclick="tableAddCol('${block.id}')">+ Col.</button>
+          <button type="button" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 cursor-pointer" onclick="tableRemoveCol('${block.id}')">− Col.</button>
+          <button type="button" class="px-2 py-0.5 rounded-lg bg-zinc-900 text-white hover:bg-zinc-700 cursor-pointer" onclick="pasteIntoTable('${block.id}')"><i class="fa-regular fa-paste mr-1"></i>Pegar datos</button>
+          <span class="block-meta-controls ml-auto flex items-center gap-1 text-[10px] text-zinc-500">\\label{<input type="text" value="${escapeHtml(block.label || '')}" placeholder="tab:nombre" class="w-24 border border-zinc-300 rounded px-1.5 py-0.5 font-mono text-zinc-800 bg-white" />}</span>
+        `;
+        ctrls.querySelector('input').addEventListener('input', e => { block.label = e.target.value.trim(); persistDocument(); });
+        ctrls.querySelector('input').addEventListener('blur', () => compileDocument(false));
+        wrap.appendChild(ctrls);
+
+        const table = document.createElement('table');
+        table.className = 'doc-table';
+        const thead = document.createElement('thead');
+        const trH = document.createElement('tr');
+        block.headers.forEach((h, cIdx) => {
+          const th = document.createElement('th');
+          th.contentEditable = 'true';
+          bindKaTeXEditableCell(th, () => block.headers[cIdx], v => { block.headers[cIdx] = v; });
+          trH.appendChild(th);
+        });
+        thead.appendChild(trH);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        block.rows.forEach((row, rIdx) => {
+          const tr = document.createElement('tr');
+          row.forEach((cell, cIdx) => {
+            const td = document.createElement('td');
+            td.contentEditable = 'true';
+            bindKaTeXEditableCell(td, () => block.rows[rIdx][cIdx], v => { block.rows[rIdx][cIdx] = v; });
+            // Navegación fluida con Tab / Shift+Tab (+ fila automática en última celda)
+            td.addEventListener('keydown', (e) => {
+              if (e.key === 'Tab') {
+                e.preventDefault();
+                const allCells = Array.from(table.querySelectorAll('th, td'));
+                const pos = allCells.indexOf(td);
+                if (!e.shiftKey && pos === allCells.length - 1) {
+                  block.rows.push(new Array(block.headers.length).fill(''));
+                  compileDocument(false);
+                  persistDocument();
+                  setTimeout(() => {
+                    const newCells = document.querySelectorAll(`[data-block-id="${block.id}"] td`);
+                    const target = newCells[newCells.length - block.headers.length];
+                    if (target) target.focus();
+                  }, 30);
+                } else {
+                  const next = allCells[pos + (e.shiftKey ? -1 : 1)];
+                  if (next) next.focus();
+                }
+              }
+            });
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        const scrollDiv = document.createElement('div');
+        scrollDiv.className = 'overflow-x-auto';
+        scrollDiv.appendChild(table);
+        wrap.appendChild(scrollDiv);
+        wrapper.appendChild(wrap);
+      }
+
+      else if (block.type === 'chart') {
+        const box = document.createElement('div');
+        box.className = 'space-y-1.5 my-1';
+        const isOpen = !!block.controlsOpen;
+
+        const toggleBar = document.createElement('div');
+        toggleBar.className = `chart-toggle-pill flex justify-end ${isOpen ? 'is-open' : ''}`;
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'px-2.5 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-[10px] font-sans font-semibold cursor-pointer';
+        toggleBtn.innerHTML = isOpen
+          ? '<i class="fa-solid fa-chevron-up mr-1"></i>Ocultar opciones'
+          : '<i class="fa-solid fa-sliders mr-1"></i>Editar gráfico';
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          block.controlsOpen = !block.controlsOpen;
+          compileDocument(false);
+          persistDocument();
+        });
+        toggleBar.appendChild(toggleBtn);
+        box.appendChild(toggleBar);
+
+        const ctrls = document.createElement('div');
+        ctrls.className = `chart-controls bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 space-y-2 font-sans text-[11px] ${isOpen ? '' : 'hidden'}`;
+        ctrls.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select data-role="chart-type" class="border border-zinc-300 rounded-lg px-2 py-1 bg-white text-zinc-900 font-semibold">
+              <option value="bar" ${block.chartType === 'bar' ? 'selected' : ''}>Barras</option>
+              <option value="scatter" ${block.chartType === 'scatter' ? 'selected' : ''}>Dispersión</option>
+              <option value="pie" ${block.chartType === 'pie' ? 'selected' : ''}>Circular (Pastel)</option>
+              <option value="latex" ${block.chartType === 'latex' ? 'selected' : ''}>Código LaTeX (pgfplots/tikz)</option>
+            </select>
+            ${block.chartType !== 'latex' ? `
+              <button type="button" data-role="paste-data" class="px-2 py-1 rounded-lg bg-zinc-900 text-white cursor-pointer"><i class="fa-regular fa-paste mr-1"></i>Pegar datos</button>
+              <button type="button" data-role="dl-svg" class="px-2 py-1 rounded-lg bg-white border border-zinc-300 cursor-pointer">SVG</button>
+              <button type="button" data-role="dl-png" class="px-2 py-1 rounded-lg bg-white border border-zinc-300 cursor-pointer">PNG</button>
+            ` : ''}
+            <span class="ml-auto flex items-center gap-1 text-[10px] text-zinc-500">\\label{<input type="text" data-role="lbl" value="${escapeHtml(block.label || '')}" placeholder="fig:grafico" class="w-24 border border-zinc-300 rounded px-1 py-0.5 font-mono text-zinc-900 bg-white" />}</span>
+          </div>
+          ${block.chartType !== 'latex' ? `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+              <input type="text" data-role="title" value="${escapeHtml(block.title || '')}" placeholder="Título del gráfico" class="border border-zinc-300 rounded-lg px-2 py-1 bg-white text-zinc-900" />
+              ${block.chartType !== 'pie' ? `
+                <input type="text" data-role="xlabel" value="${escapeHtml(block.xLabel || '')}" placeholder="Eje X" class="border border-zinc-300 rounded-lg px-2 py-1 bg-white text-zinc-900" />
+                <input type="text" data-role="ylabel" value="${escapeHtml(block.yLabel || '')}" placeholder="Eje Y" class="border border-zinc-300 rounded-lg px-2 py-1 bg-white text-zinc-900" />
+              ` : `
+                <select data-role="pie-mode" class="border border-zinc-300 rounded-lg px-2 py-1 bg-white text-zinc-900">
+                  <option value="both" ${(block.pieLabelMode || 'both') === 'both' ? 'selected' : ''}>Leyenda: Valor + %</option>
+                  <option value="percent" ${block.pieLabelMode === 'percent' ? 'selected' : ''}>Leyenda: Solo %</option>
+                  <option value="value" ${block.pieLabelMode === 'value' ? 'selected' : ''}>Leyenda: Solo valor</option>
+                </select>
+                <input type="number" data-role="pie-pop" min="-1" max="20" value="${block.highlightSlice ?? -1}" placeholder="Resaltar # (-1 no)" class="border border-zinc-300 rounded-lg px-2 py-1 bg-white text-zinc-900" />
+              `}
+            </div>
+            ${block.chartType === 'scatter' ? `
+              <label class="flex items-center gap-2 cursor-pointer text-[11px] font-medium text-zinc-800">
+                <input type="checkbox" data-role="lin" ${block.linearize ? 'checked' : ''} /> Linealizar (regresión lineal y = mx + b y R²)
+              </label>
+            ` : ''}
+            <div class="space-y-1 max-h-40 overflow-y-auto custom-scroll" data-role="rows-container"></div>
+            <button type="button" data-role="add-row" class="px-2 py-0.5 rounded bg-zinc-200 hover:bg-zinc-300 text-zinc-900 text-[10px] font-semibold cursor-pointer">+ Dato</button>
+          ` : `
+            <textarea data-role="custom-latex" rows="7" placeholder="\\begin{tikzpicture}...\n\\end{tikzpicture}" class="w-full font-mono text-[11px] p-2 rounded-lg bg-zinc-950 text-zinc-100 border-none focus:outline-none">${escapeHtml(block.customLatex || '')}</textarea>
+          `}
+        `;
+
+        ctrls.querySelector('[data-role="chart-type"]').addEventListener('change', e => { block.chartType = e.target.value; compileDocument(false); persistDocument(); });
+        ctrls.querySelector('[data-role="lbl"]').addEventListener('input', e => { block.label = e.target.value.trim(); persistDocument(); });
+        ctrls.querySelector('[data-role="lbl"]').addEventListener('blur', () => compileDocument(false));
+
+        if (block.chartType !== 'latex') {
+          ctrls.querySelector('[data-role="title"]').addEventListener('input', e => { block.title = e.target.value; updateChartSvgPreview(); persistDocument(); });
+          const xl = ctrls.querySelector('[data-role="xlabel"]'), yl = ctrls.querySelector('[data-role="ylabel"]');
+          if (xl) xl.addEventListener('input', e => { block.xLabel = e.target.value; updateChartSvgPreview(); persistDocument(); });
+          if (yl) yl.addEventListener('input', e => { block.yLabel = e.target.value; updateChartSvgPreview(); persistDocument(); });
+          const pm = ctrls.querySelector('[data-role="pie-mode"]'), pp = ctrls.querySelector('[data-role="pie-pop"]');
+          if (pm) pm.addEventListener('change', e => { block.pieLabelMode = e.target.value; updateChartSvgPreview(); persistDocument(); });
+          if (pp) pp.addEventListener('input', e => { block.highlightSlice = parseInt(e.target.value, 10); updateChartSvgPreview(); persistDocument(); });
+          const lin = ctrls.querySelector('[data-role="lin"]');
+          if (lin) lin.addEventListener('change', e => { block.linearize = e.target.checked; updateChartSvgPreview(); persistDocument(); });
+
+          ctrls.querySelector('[data-role="dl-svg"]').addEventListener('click', () => downloadChartSvgOrPng(block.id, 'svg'));
+          ctrls.querySelector('[data-role="dl-png"]').addEventListener('click', () => downloadChartSvgOrPng(block.id, 'png'));
+          ctrls.querySelector('[data-role="paste-data"]').addEventListener('click', () => {
+            pasteTabularDataPrompt(parsed => {
+              pushHistorySnapshot();
+              block.data = parsed.filter(r => r.length >= 2).map(r => ({ label: r[0], y: parseFloat(r[1]) || 0 }));
+              compileDocument(false);
+              persistDocument();
+              showToast(`Se cargaron ${block.data.length} datos.`, 'success');
+            });
+          });
+          ctrls.querySelector('[data-role="add-row"]').addEventListener('click', () => {
+            block.data.push({ label: block.chartType === 'scatter' ? String(block.data.length + 1) : `Item ${block.data.length + 1}`, y: 1 });
+            compileDocument(false);
+            persistDocument();
+          });
+
+          const rc = ctrls.querySelector('[data-role="rows-container"]');
+          (block.data || []).forEach((d, di) => {
+            const rr = document.createElement('div');
+            rr.className = 'flex items-center gap-1';
+            rr.innerHTML = `
+              <input type="text" value="${escapeHtml(d.label)}" placeholder="${block.chartType === 'scatter' ? 'X' : 'Etiqueta'}" class="flex-1 border border-zinc-300 rounded px-1.5 py-0.5 bg-white text-zinc-900" />
+              <input type="number" step="any" value="${d.y}" placeholder="Valor Y" class="w-24 border border-zinc-300 rounded px-1.5 py-0.5 bg-white text-zinc-900" />
+              <button type="button" class="text-rose-600 px-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            `;
+            const ins = rr.querySelectorAll('input');
+            ins[0].addEventListener('input', e => { d.label = e.target.value; updateChartSvgPreview(); persistDocument(); });
+            ins[1].addEventListener('input', e => { d.y = parseFloat(e.target.value) || 0; updateChartSvgPreview(); persistDocument(); });
+            rr.querySelector('button').addEventListener('click', () => { block.data.splice(di, 1); compileDocument(false); persistDocument(); });
+            rc.appendChild(rr);
+          });
+        } else {
+          ctrls.querySelector('[data-role="custom-latex"]').addEventListener('input', e => { block.customLatex = e.target.value; persistDocument(); });
+        }
+
+        const preview = document.createElement('div');
+        preview.className = 'flex flex-col items-center justify-center py-2';
+        function updateChartSvgPreview() {
+          if (block.chartType === 'latex') {
+            preview.innerHTML = `<div class="w-full rounded-lg border border-dashed border-zinc-400 bg-zinc-50 px-4 py-5 text-center text-xs font-sans text-zinc-700"><i class="fa-solid fa-code mr-1.5"></i><b>Gráfico LaTeX (pgfplots/tikz)</b> — Se exporta intacto al archivo <code>.tex</code>.</div>`;
+          } else {
+            preview.innerHTML = buildChartSvgMarkup(block);
+          }
+        }
+        updateChartSvgPreview();
+        box.appendChild(ctrls);
+        box.appendChild(preview);
+        wrapper.appendChild(box);
+      }
+
+      else if (block.type === 'image') {
+        const fig = document.createElement('figure');
+        fig.className = 'flex flex-col items-center my-2 space-y-2';
+        const img = document.createElement('img');
+        img.src = block.src;
+        img.alt = block.caption || block.filename;
+        const pct = Math.min(100, Math.max(15, Math.round(parseFloat(block.width || 0.75) * 100)));
+        img.style.width = pct + '%';
+        img.className = 'border border-black max-w-full h-auto';
+        fig.appendChild(img);
+        const meta = document.createElement('div');
+        meta.className = 'image-meta-controls w-full flex flex-wrap items-center justify-center gap-3 font-sans text-[11px] text-zinc-700';
+        meta.innerHTML = `<span class="font-mono bg-zinc-100 px-1.5 py-0.5 rounded">${escapeHtml(block.filename)}</span><label class="flex items-center gap-1">Ancho: <input type="range" min="0.2" max="1" step="0.05" value="${block.width || 0.75}" class="w-24 accent-black" /><span class="font-mono w-9 text-right">${pct}%</span></label><span class="block-meta-controls flex items-center gap-1 text-[10px] text-zinc-500">\\label{<input type="text" data-role="img-label" value="${escapeHtml(block.label || '')}" placeholder="fig:nombre" class="w-24 border border-zinc-300 rounded px-1 py-0.5 font-mono text-zinc-800 bg-white" />}</span>`;
+        meta.querySelector('input[type="range"]').addEventListener('input', e => {
+          block.width = e.target.value;
+          const np = Math.round(parseFloat(e.target.value) * 100);
+          img.style.width = np + '%';
+          meta.querySelector('span.w-9').textContent = np + '%';
+          persistDocument();
+        });
+        meta.querySelector('[data-role="img-label"]').addEventListener('input', e => { block.label = e.target.value.trim(); persistDocument(); });
+        meta.querySelector('[data-role="img-label"]').addEventListener('blur', () => compileDocument(false));
+        fig.appendChild(meta);
+        const cap = document.createElement('figcaption');
+        cap.contentEditable = 'true';
+        cap.className = 'w-full text-center text-sm italic text-black px-4';
+        cap.setAttribute('data-placeholder', 'Pie de figura (caption)...');
+        bindKaTeXEditableCell(cap, () => block.caption || '', v => { block.caption = v; });
+        fig.appendChild(cap);
+        wrapper.appendChild(fig);
+      }
+
+      else if (block.type === 'pagebreak') {
+        const pb = document.createElement('div');
+        pb.className = 'pagebreak-ui my-2 flex items-center gap-3 text-[10px] font-sans text-zinc-500 uppercase tracking-wider';
+        pb.innerHTML = '<div class="flex-1 border-t border-dashed border-zinc-400"></div><span>Salto de página manual</span><div class="flex-1 border-t border-dashed border-zinc-400"></div>';
+        wrapper.appendChild(pb);
+      }
+
+      return wrapper;
+    }
+
+    function pasteIntoTable(blockId) {
+      const b = docState.blocks.find(x => x.id === blockId);
+      if (!b) return;
+      pasteTabularDataPrompt(parsed => {
+        pushHistorySnapshot();
+        b.headers = parsed[0];
+        b.rows = parsed.length > 1 ? parsed.slice(1) : [parsed[0].map(() => '')];
+        compileDocument(false);
+        persistDocument();
+        showToast('Datos pegados en la tabla.', 'success');
+      });
+    }
+
+    /*************************************************************************
+     * 7. PAGINACIÓN DINÁMICA SEGÚN MÁRGENES REALES Y COMPILACIÓN
+     *************************************************************************/
+    function createNewPageElement(num) {
+      const page = document.createElement('div');
+      page.className = 'page';
+      page.setAttribute('data-page-number', num);
+      const content = document.createElement('div');
+      content.className = 'page-content';
+      page.appendChild(content);
+      const footer = document.createElement('div');
+      footer.className = 'page-footer-number';
+      footer.textContent = `${num}`;
+      page.appendChild(footer);
+      return { page, content, footer };
+    }
+
+    function compileDocument(showNotification = false) {
+      if (document.activeElement?.blur && document.getElementById('pagesWrapper').contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+      closeAllInsertPopovers();
+      applyPageStyleFromTemplate();
+
+      const wrapper = document.getElementById('pagesWrapper');
+      wrapper.innerHTML = '';
+
+      const padTopPx = cssUnitToPx(getComputedStyle(document.documentElement).getPropertyValue('--page-pad-top'), 83);
+      const padBottomPx = cssUnitToPx(getComputedStyle(document.documentElement).getPropertyValue('--page-pad-bottom'), 83);
+      const maxContentHeight = 1056 - padTopPx - padBottomPx - 40;
+
+      buildReferenceAndSectionMap();
+      const eqCounterObj = { count: 0 };
+      let pageNumber = 1;
+      let current = createNewPageElement(pageNumber);
+      wrapper.appendChild(current.page);
+
+      const headerEl = buildCompactHeaderElement();
+      if (headerEl) current.content.appendChild(headerEl);
+      current.content.appendChild(createInsertBetweenZone(0));
+
+      docState.blocks.forEach((block, index) => {
+        if (block.type === 'pagebreak') {
+          current.content.appendChild(createBlockElement(block, index, eqCounterObj));
+          pageNumber++;
+          current = createNewPageElement(pageNumber);
+          wrapper.appendChild(current.page);
+          current.content.appendChild(createInsertBetweenZone(index + 1));
+          return;
+        }
+        const blockEl = createBlockElement(block, index, eqCounterObj);
+        const zoneEl = createInsertBetweenZone(index + 1);
+        current.content.appendChild(blockEl);
+        current.content.appendChild(zoneEl);
+
+        if (current.content.scrollHeight > maxContentHeight && current.content.children.length > 3) {
+          current.content.removeChild(blockEl);
+          current.content.removeChild(zoneEl);
+          pageNumber++;
+          current = createNewPageElement(pageNumber);
+          wrapper.appendChild(current.page);
+          current.content.appendChild(createInsertBetweenZone(index));
+          current.content.appendChild(blockEl);
+          current.content.appendChild(zoneEl);
+        }
+      });
+
+      const quickAdd = document.createElement('div');
+      quickAdd.className = 'page-bottom-quick-add mt-4 pt-3 border-t border-dashed border-zinc-300 flex flex-wrap items-center justify-center gap-2 text-xs font-sans text-zinc-500';
+      quickAdd.innerHTML = `
+        <button type="button" onclick="addBlock('paragraph')" class="px-2.5 py-1 rounded-lg hover:bg-zinc-100 hover:text-black cursor-pointer">+ Párrafo</button>
+        <button type="button" onclick="addBlock('equation')" class="px-2.5 py-1 rounded-lg hover:bg-zinc-100 hover:text-black cursor-pointer">+ Ecuación</button>
+        <button type="button" onclick="addBlock('table')" class="px-2.5 py-1 rounded-lg hover:bg-zinc-100 hover:text-black cursor-pointer">+ Tabla</button>
+        <button type="button" onclick="addBlock('chart')" class="px-2.5 py-1 rounded-lg hover:bg-zinc-100 hover:text-black cursor-pointer">+ Gráfico</button>
+        <span class="hidden sm:inline text-zinc-300">|</span>
+        <span class="italic">Clic en bordes grises para compilar</span>
+      `;
+      current.content.appendChild(quickAdd);
+
+      updateDocStats(pageNumber);
+      setStatus(`Compilado ✓ (${pageNumber} ${pageNumber === 1 ? 'pág.' : 'págs.'})`, 'ok');
+      if (showNotification) showToast(`Compilado ✓ (${pageNumber} ${pageNumber === 1 ? 'página' : 'páginas'})`, 'success');
+    }
+
+    function createBlockObject(type, extra = {}) {
+      const b = { id: uid(), type };
+      if (type === 'heading') { b.level = extra.level || 1; b.text = extra.text || ''; }
+      else if (type === 'paragraph') { b.html = extra.html || ''; }
+      else if (type === 'equation') { b.latex = extra.latex || ''; b.numbered = extra.numbered !== undefined ? extra.numbered : true; b.label = extra.label || ''; }
+      else if (type === 'table') { b.label = extra.label || ''; b.headers = extra.headers || ['Símbolo', 'Descripción']; b.rows = extra.rows || [['$c$', 'Velocidad de la luz'], ['$h$', 'Constante de Planck']]; }
+      else if (type === 'chart') {
+        b.chartType = extra.chartType || 'bar';
+        b.title = extra.title || 'Título del gráfico';
+        b.xLabel = extra.xLabel || 'Categoría / X';
+        b.yLabel = extra.yLabel || 'Valor / Y';
+        b.linearize = !!extra.linearize;
+        b.pieLabelMode = extra.pieLabelMode || 'percent';
+        b.highlightSlice = -1;
+        b.controlsOpen = extra.controlsOpen !== undefined ? extra.controlsOpen : true;
+        b.label = extra.label || 'fig:grafico';
+        b.data = extra.data || [{ label: '1', y: 2.1 }, { label: '2', y: 3.9 }, { label: '3', y: 6.2 }, { label: '4', y: 8.1 }];
+        b.customLatex = extra.customLatex || '\\begin{figure}[H]\n  \\centering\n  \\begin{tikzpicture}\n    \\begin{axis}[xlabel=$x$, ylabel=$y$]\n      \\addplot coordinates {(0,0) (1,2) (2,4)};\n    \\end{axis}\n  \\end{tikzpicture}\n\\end{figure}';
+      }
+      else if (type === 'image') { b.src = extra.src || ''; b.filename = extra.filename || getNextImageFilename('png'); b.caption = extra.caption || ''; b.width = extra.width || '0.75'; b.label = extra.label || ''; }
+      return b;
+    }
+
+    function insertBlockAt(index, type, extra = {}) {
+      pushHistorySnapshot();
+      const b = createBlockObject(type, extra);
+      docState.blocks.splice(index, 0, b);
+      compileDocument(false);
+      persistDocument();
+      setTimeout(() => {
+        const el = document.querySelector(`[data-block-id="${b.id}"] [contenteditable="true"], [data-block-id="${b.id}"] math-field`);
+        if (el) el.focus();
+      }, 40);
+    }
+    function addBlock(type, extra = {}) { insertBlockAt(docState.blocks.length, type, extra); }
+    function moveBlock(id, dir) {
+      const i = docState.blocks.findIndex(b => b.id === id);
+      const n = i + dir;
+      if (i === -1 || n < 0 || n >= docState.blocks.length) return;
+      pushHistorySnapshot();
+      const [item] = docState.blocks.splice(i, 1);
+      docState.blocks.splice(n, 0, item);
+      compileDocument(false);
+      persistDocument();
+    }
+    function deleteBlock(id) {
+      pushHistorySnapshot();
+      docState.blocks = docState.blocks.filter(b => b.id !== id);
+      compileDocument(false);
+      persistDocument();
+    }
+    function getNextImageFilename(ext = 'png') { return `img_${String(docState.blocks.filter(b => b.type === 'image').length + 1).padStart(2, '0')}.${ext}`; }
+    function tableAddRow(id) { const b = docState.blocks.find(x => x.id === id); if (!b) return; pushHistorySnapshot(); b.rows.push(new Array(b.headers.length).fill('')); compileDocument(false); persistDocument(); }
+    function tableRemoveRow(id) { const b = docState.blocks.find(x => x.id === id); if (!b || b.rows.length <= 1) return; pushHistorySnapshot(); b.rows.pop(); compileDocument(false); persistDocument(); }
+    function tableAddCol(id) { const b = docState.blocks.find(x => x.id === id); if (!b) return; pushHistorySnapshot(); b.headers.push(`Col ${b.headers.length + 1}`); b.rows.forEach(r => r.push('')); compileDocument(false); persistDocument(); }
+    function tableRemoveCol(id) { const b = docState.blocks.find(x => x.id === id); if (!b || b.headers.length <= 1) return; pushHistorySnapshot(); b.headers.pop(); b.rows.forEach(r => r.pop()); compileDocument(false); persistDocument(); }
+    function execFormat(cmd) { document.execCommand(cmd, false, null); }
+
+    // Clic en los bordes grises a los costados de la hoja = COMPILAR
+    document.getElementById('workspaceArea').addEventListener('click', (e) => {
+      if (currentView !== 'editor') return;
+      if (['workspaceArea', 'viewEditor', 'pagesZoomContainer', 'pagesWrapper'].includes(e.target.id)) compileDocument(true);
+    });
+
+    // Selector rápido de referencias cruzadas y citas parentéticas (sin bug de escape \r)
+    function openRefPickerModal() {
+      buildReferenceAndSectionMap();
+      const list = document.getElementById('refPickerList');
+      list.innerHTML = '';
+
+      const refItems = Object.values(window._refMetaMap || {});
+      const citeItems = (docState.references || []).map(r => {
+        const key = (r.key || '').trim();
+        const formatted = formatSingleCitation(key);
+        return {
+          refKind: 'cite',
+          typeLabel: 'Cita parentética',
+          display: formatted ? `(${formatted})` : key,
+          cmd: `\\cite{${key}}`,
+          insertText: `\\cite{${key}}`,
+          subtitle: r.title || ''
+        };
+      });
+
+      const allItems = [...refItems, ...citeItems];
+      if (allItems.length === 0) {
+        list.innerHTML = '<div class="text-xs opacity-60 italic py-4 text-center">No hay etiquetas \\label{...} ni citas BibTeX definidas en el documento.</div>';
+      } else {
+        allItems.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-zinc-900 hover:text-white flex items-center justify-between gap-2 text-xs transition cursor-pointer';
+          btn.innerHTML = `
+            <div class="min-w-0">
+              <div class="font-semibold truncate">${escapeHtml(item.display)}</div>
+              <div class="text-[10px] font-mono opacity-65 truncate">${escapeHtml(item.cmd)}</div>
+            </div>
+            <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-white/80 text-zinc-800 shrink-0">${escapeHtml(item.typeLabel)}</span>
+          `;
+          btn.addEventListener('click', () => insertRefCommand(item.insertText));
+          list.appendChild(btn);
+        });
+      }
+      document.getElementById('refPickerModal').classList.remove('hidden');
+    }
+    function closeRefPickerModal() { document.getElementById('refPickerModal').classList.add('hidden'); }
+    function insertRefCommand(cmd) {
+      copyTextFallback(cmd, `${cmd} copiado e insertado.`);
+      const target = docState.blocks.find(b => b.id === lastFocusedParagraphId && b.type === 'paragraph') || [...docState.blocks].reverse().find(b => b.type === 'paragraph');
+      if (target) { pushHistorySnapshot(); target.html = (target.html || '') + ` ${cmd}`; compileDocument(false); persistDocument(); }
+      closeRefPickerModal();
+    }
+
+    /*************************************************************************
+     * 8. IMÁGENES
+     *************************************************************************/
+    let pendingImageInsertIndex = null;
+    function triggerImageFileInput(idx = null) { pendingImageInsertIndex = idx; document.getElementById('imageFileInput').click(); }
+    document.getElementById('imageFileInput').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const ext = /\.jpe?g$/i.test(f.name) ? 'jpg' : 'png';
+      const r = new FileReader();
+      r.onload = ev => { insertBlockAt(pendingImageInsertIndex ?? docState.blocks.length, 'image', { src: ev.target.result, filename: getNextImageFilename(ext) }); pendingImageInsertIndex = null; showToast('Imagen insertada.', 'success'); };
+      r.readAsDataURL(f);
+      e.target.value = '';
+    });
+    document.addEventListener('paste', (e) => {
+      const items = (e.clipboardData || window.clipboardData)?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type?.startsWith('image/')) {
+          e.preventDefault();
+          const r = new FileReader();
+          r.onload = ev => { addBlock('image', { src: ev.target.result, filename: getNextImageFilename(item.type.includes('jpeg') ? 'jpg' : 'png') }); showToast('Imagen pegada.', 'success'); };
+          r.readAsDataURL(item.getAsFile());
+          break;
+        }
+      }
+    });
+
+    /*************************************************************************
+     * 9. CONVERSIÓN BIDIRECCIONAL BLOQUES <-> LATEX (.tex)
+     *************************************************************************/
+    function escapeLatexText(t) { return String(t ?? '').replace(/\\/g, '\\textbackslash{}').replace(/&/g, '\\&').replace(/%/g, '\\%').replace(/#/g, '\\#').replace(/_/g, '\\_').replace(/\{/g, '\\{').replace(/\}/g, '\\}'); }
+    function escapeLatexPreservingMath(t) {
+      return String(t ?? '').split(/(\$\$[\s\S]+?\$\$|\$[^$]+\$|\\(?:cite|citep|citet|citeA|citeauthor|citeyear|ref|eqref|label)\{[^}]*\})/g).map(p => {
+        if (p.startsWith('$') && p.endsWith('$') && p.length >= 2) return p;
+        if (/^\\(?:cite|citep|citet|citeA|citeauthor|citeyear|ref|eqref|label)\{[^}]*\}$/.test(p)) return p;
+        return escapeLatexText(p);
+      }).join('');
+    }
+    function htmlNodeToLatex(node) {
+      if (node.nodeType === Node.TEXT_NODE) return escapeLatexPreservingMath(node.nodeValue);
+      if (node.nodeType !== Node.ELEMENT_NODE) return '';
+      const tag = node.tagName.toLowerCase();
+      const inner = Array.from(node.childNodes).map(htmlNodeToLatex).join('');
+      if (tag === 'b' || tag === 'strong') return `\\textbf{${inner}}`;
+      if (tag === 'i' || tag === 'em') return `\\textit{${inner}}`;
+      if (tag === 'u') return `\\underline{${inner}}`;
+      if (tag === 'sup') return `\\textsuperscript{${inner}}`;
+      if (tag === 'sub') return `\\textsubscript{${inner}}`;
+      if (tag === 'br') return '\\\\\n';
+      if (tag === 'ul') return `\\begin{itemize}\n${inner}\\end{itemize}\n`;
+      if (tag === 'li') return `  \\item ${inner}\n`;
+      if (tag === 'div' || tag === 'p') return inner ? inner + '\n' : '';
+      return inner;
+    }
+    function htmlToLatex(html) { const d = document.createElement('div'); d.innerHTML = html || ''; return htmlNodeToLatex(d).trim(); }
+
+    function generateLatexDocument() {
+      const tpl = docState.template;
+      const isChap = tpl?.mode === 'chapter';
+      const hasRefs = docState.references.length > 0;
+      const hasCharts = docState.blocks.some(b => b.type === 'chart');
+      const m = tpl?.latex?.margins;
+      const geoOpts = (typeof m === 'object' && m)
+        ? `top=${m.top || '2.2cm'},bottom=${m.bottom || '2.2cm'},left=${m.left || '2.2cm'},right=${m.right || '2.2cm'}`
+        : `margin=${m || '2.2cm'}`;
+      const bibStyle = tpl?.latex?.bibStyle || 'apacite';
+
+      let tex = '';
+      if (!isChap) {
+        tex += `\\documentclass[${(tpl?.latex?.options || ['11pt', 'letterpaper']).join(',')}]{${tpl?.latex?.documentClass || 'article'}}\n`;
+        tex += `\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[${tpl?.latex?.language || 'spanish'}]{babel}\n`;
+        tex += `\\usepackage[${geoOpts}]{geometry}\n`;
+        (tpl?.latex?.packages || ['amsmath,amssymb', 'graphicx', 'float']).forEach(p => { tex += `\\usepackage{${p}}\n`; });
+        if (hasCharts) tex += `\\usepackage{pgfplots}\n\\usepackage{tikz}\n\\pgfplotsset{compat=1.18}\n`;
+        if (hasRefs) tex += `\\usepackage{${bibStyle}}\n`;
+        if (docState.font?.name) tex += `% Tipografía visual en LaTeX Studio: ${docState.font.name}\n`;
+        if (tpl?.latex?.extraPreamble) tex += `${tpl.latex.extraPreamble}\n`;
+        tex += `\n\\begin{document}\n`;
+
+        if (tpl?.header?.enabled && Array.isArray(tpl.fields) && tpl.fields.length) {
+          tex += `\n% --- Encabezado ---\n\\noindent\n\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}} l r}\n`;
+          for (let i = 0; i < tpl.fields.length; i += 2) {
+            const l = tpl.fields[i], r = tpl.fields[i + 1];
+            tex += `  \\textbf{${escapeLatexText(l.label)}:} ${escapeLatexText(l.value || '')} & ${r ? `\\textbf{${escapeLatexText(r.label)}:} ${escapeLatexText(r.value || '')}` : ''} \\\\\n`;
+          }
+          tex += `\\end{tabular*}\n\\vspace{2pt}\n\\hrule height 1pt\n\\vspace{10pt}\n`;
+        }
+      } else {
+        tex += `% Capítulo generado por LaTeX Studio\n% Incluir con: \\input{${getResolvedBaseFilename()}}\n`;
+      }
+
+      docState.blocks.forEach(b => {
+        if (b.type === 'heading') tex += `\n\\${b.level === 1 ? 'section' : b.level === 2 ? 'subsection' : 'subsubsection'}{${escapeLatexPreservingMath(b.text || '')}}\n`;
+        else if (b.type === 'paragraph') { const c = htmlToLatex(b.html !== undefined ? b.html : (b.text || '')); if (c) tex += `\n${c}\n`; }
+        else if (b.type === 'equation' && (b.latex || '').trim()) {
+          const lbl = b.label ? `  \\label{${b.label}}\n` : '';
+          tex += b.numbered ? `\n\\begin{equation}\n${lbl}  ${b.latex.trim()}\n\\end{equation}\n` : `\n\\[\n  ${b.latex.trim()}\n\\]\n`;
+        } else if (b.type === 'table') {
+          tex += `\n\\begin{table}[H]\n  \\centering\n  \\begin{tabular}{|${b.headers.map(() => 'l').join('|')}|}\n    \\hline\n`;
+          tex += `    ${b.headers.map(h => `\\textbf{${escapeLatexPreservingMath(h)}}`).join(' & ')} \\\\\n    \\hline\n`;
+          b.rows.forEach(r => { tex += `    ${r.map(c => escapeLatexPreservingMath(c)).join(' & ')} \\\\\n    \\hline\n`; });
+          tex += `  \\end{tabular}\n${b.label ? `  \\label{${b.label}}\n` : ''}\\end{table}\n`;
+        } else if (b.type === 'chart') tex += chartToLatex(b);
+        else if (b.type === 'image') {
+          tex += `\n\\begin{figure}[H]\n  \\centering\n  \\includegraphics[width=${b.width || '0.75'}\\textwidth]{imagenes/${b.filename}}\n`;
+          if (b.caption?.trim()) tex += `  \\caption{${escapeLatexPreservingMath(b.caption.trim())}}\n`;
+          if (b.label) tex += `  \\label{${b.label}}\n`;
+          tex += `\\end{figure}\n`;
+        } else if (b.type === 'pagebreak') tex += `\n\\newpage\n`;
+      });
+
+      if (!isChap) { if (hasRefs) tex += `\n\\bibliographystyle{${bibStyle}}\n\\bibliography{bibliografia}\n`; tex += `\n\\end{document}\n`; }
+      return tex;
+    }
+
+    function latexInlineToHtml(s) {
+      return String(s || '').replace(/\\textbf\{([^}]*)\}/g, '<b>$1</b>').replace(/\\textit\{([^}]*)\}/g, '<i>$1</i>').replace(/\\underline\{([^}]*)\}/g, '<u>$1</u>').replace(/\\textsuperscript\{([^}]*)\}/g, '<sup>$1</sup>').replace(/\\textsubscript\{([^}]*)\}/g, '<sub>$1</sub>').replace(/\\%/g, '%').replace(/\\&/g, '&').replace(/\\#/g, '#').replace(/\\_/g, '_').trim();
+    }
+
+    function parseLatexToBlocks(texSource) {
+      let body = texSource;
+      const bi = body.indexOf('\\begin{document}'); if (bi !== -1) body = body.slice(bi + 16);
+      const ei = body.indexOf('\\end{document}'); if (ei !== -1) body = body.slice(0, ei);
+      body = body.replace(/%\s*---\s*Encabezado\s*---[\s\S]*?\\vspace\{10pt\}/g, '').replace(/\\bibliographystyle\{[^}]*\}/g, '').replace(/\\bibliography\{[^}]*\}/g, '');
+
+      const pat = /(\\begin\{equation\}[\s\S]*?\\end\{equation\}|\\\[[\s\S]*?\\\]|\\begin\{table\}(?:\[[^\]]*\])?[\s\S]*?\\end\{table\}|\\begin\{figure\}(?:\[[^\]]*\])?[\s\S]*?\\end\{figure\}|\\(?:section|subsection|subsubsection)\{[^}]*\}|\\newpage)/g;
+      const existingImages = docState.blocks.filter(b => b.type === 'image');
+      const out = [];
+      body.split(pat).forEach(raw => {
+        const c = raw.trim(); if (!c) return;
+        if (/^\\section\{([\s\S]*)\}$/.test(c)) out.push({ id: uid(), type: 'heading', level: 1, text: c.match(/^\\section\{([\s\S]*)\}$/)[1].trim() });
+        else if (/^\\subsection\{([\s\S]*)\}$/.test(c)) out.push({ id: uid(), type: 'heading', level: 2, text: c.match(/^\\subsection\{([\s\S]*)\}$/)[1].trim() });
+        else if (/^\\subsubsection\{([\s\S]*)\}$/.test(c)) out.push({ id: uid(), type: 'heading', level: 3, text: c.match(/^\\subsubsection\{([\s\S]*)\}$/)[1].trim() });
+        else if (c === '\\newpage') out.push({ id: uid(), type: 'pagebreak' });
+        else if (c.startsWith('\\begin{equation}')) {
+          let inner = c.replace(/\\begin\{equation\}|\\end\{equation\}/g, '').trim();
+          const lm = inner.match(/\\label\{([^}]*)\}/);
+          inner = inner.replace(/\\label\{[^}]*\}/g, '').trim();
+          out.push({ id: uid(), type: 'equation', latex: inner, numbered: true, label: lm ? lm[1].trim() : '' });
+        } else if (c.startsWith('\\[') && c.endsWith('\\]')) {
+          out.push({ id: uid(), type: 'equation', latex: c.slice(2, -2).trim(), numbered: false, label: '' });
+        } else if (c.startsWith('\\begin{table}')) {
+          const lm = c.match(/\\label\{([^}]*)\}/);
+          const tm = c.match(/\\begin\{tabular\}\{[^}]*\}([\s\S]*?)\\end\{tabular\}/);
+          if (tm) {
+            const lines = tm[1].replace(/\\hline/g, '').split('\\\\').map(l => l.trim()).filter(Boolean).map(l => l.split('&').map(x => x.trim().replace(/^\\textbf\{([\s\S]*)\}$/, '$1')));
+            if (lines.length) out.push({ id: uid(), type: 'table', label: lm ? lm[1].trim() : '', headers: lines[0], rows: lines.slice(1).length ? lines.slice(1) : [lines[0].map(() => '')] });
+          }
+        } else if (c.startsWith('\\begin{figure}') && c.includes('\\begin{tikzpicture}')) {
+          out.push(createBlockObject('chart', { chartType: 'latex', customLatex: c, label: (c.match(/\\label\{([^}]*)\}/) || [])[1] || '' }));
+        } else if (c.startsWith('\\begin{figure}')) {
+          const im = c.match(/\\includegraphics\[width=([0-9.]+)\\textwidth\]\{([^}]*)\}/);
+          const fn = im ? im[2].trim().split('/').pop() : 'img_01.png';
+          const ex = existingImages.find(x => x.filename === fn);
+          out.push({ id: uid(), type: 'image', filename: fn, src: ex ? ex.src : '', width: im ? im[1] : '0.75', caption: (c.match(/\\caption\{([\s\S]*?)\}/) || [])[1]?.trim() || '', label: (c.match(/\\label\{([^}]*)\}/) || [])[1]?.trim() || '' });
+        } else {
+          c.split(/\n\s*\n/).forEach(p => {
+            const clean = p.split('\n').filter(l => !l.trim().startsWith('%')).join(' ').trim();
+            if (clean) out.push({ id: uid(), type: 'paragraph', html: latexInlineToHtml(clean) });
+          });
+        }
+      });
+      return out;
+    }
+
+    function setLatexDirty(dirty) {
+      latexHasUnsavedChanges = dirty;
+      document.getElementById('texDirtyDot').classList.toggle('hidden', !dirty);
+      document.getElementById('texUnsavedBadge').classList.toggle('hidden', !dirty);
+      document.getElementById('unsavedTexNoticeBanner').classList.toggle('hidden', !dirty);
+      if (dirty) setStatus('Cambios en .tex', 'dirty');
+    }
+    document.getElementById('latexEditableTextarea').addEventListener('input', () => setLatexDirty(true));
+
+    function applyLatexChangesToSheet() {
+      const parsed = parseLatexToBlocks(document.getElementById('latexEditableTextarea').value);
+      if (!parsed.length) { showToast('No se encontraron bloques válidos.', 'warning'); return; }
+      pushHistorySnapshot();
+      docState.blocks = parsed;
+      setLatexDirty(false);
+      compileDocument(true);
+      persistDocument();
+      switchView('editor');
+    }
+    function resetLatexEditorFromState() {
+      document.getElementById('latexEditableTextarea').value = generateLatexDocument();
+      setLatexDirty(false);
+      setStatus('Compilado ✓', 'ok');
+    }
+
+    /*************************************************************************
+     * 10. BIBTEX Y CITAS
+     *************************************************************************/
+    function generateBibtexDocument() {
+      if (!docState.references.length) return '% No hay referencias guardadas aún.\n';
+      return docState.references.map(r => {
+        const lines = [];
+        if (r.author) lines.push(`  author = {${r.author}}`);
+        if (r.title) lines.push(`  title = {${r.title}}`);
+        if (r.year) lines.push(`  year = {${r.year}}`);
+        if (r.journal) lines.push(`  ${r.type === 'book' ? 'publisher' : r.type === 'thesis' ? 'school' : 'journal'} = {${r.journal}}`);
+        if (r.volume) lines.push(`  volume = {${r.volume}}`);
+        if (r.number) lines.push(`  number = {${r.number}}`);
+        if (r.pages) lines.push(`  pages = {${r.pages}}`);
+        if (r.doi) lines.push(`  doi = {${r.doi}}`);
+        if (r.url) lines.push(`  url = {${r.url}}`);
+        return `@${r.type || 'misc'}{${(r.key || 'ref').trim()},\n${lines.join(',\n')}\n}`;
+      }).join('\n\n') + '\n';
+    }
+
+    function renderReferencesList() {
+      const list = document.getElementById('referencesList');
+      document.getElementById('refCountBadge').textContent = docState.references.length;
+      if (!docState.references.length) { list.innerHTML = '<div class="soft-card text-[11px] opacity-60 italic text-center py-3">Sin referencias todavía.</div>'; return; }
+      list.innerHTML = docState.references.map((r, idx) => `
+        <div class="soft-card space-y-1.5 text-[11px]">
+          <div class="flex items-start justify-between gap-1"><span class="font-mono font-bold bg-white text-zinc-900 px-1.5 py-0.5 rounded">${escapeHtml(r.key)}</span><span class="text-[9px] uppercase opacity-60 font-semibold">${escapeHtml(r.type)}</span></div>
+          <div class="font-medium leading-snug">${escapeHtml(r.title || '(Sin título)')}</div>
+          <div class="opacity-65 text-[10px]">${escapeHtml(r.author || '')}${r.year ? ` (${escapeHtml(r.year)})` : ''}</div>
+          <div class="flex gap-1 pt-1">
+            <button type="button" onclick="insertCitationIntoEditor('${escapeHtml(r.key)}')" class="flex-1 py-1 px-1.5 rounded-lg bg-zinc-900 text-white text-[10px] font-semibold cursor-pointer">Insertar \\cite</button>
+            <button type="button" onclick="editReference(${idx})" class="py-1 px-2 rounded-lg bg-white text-zinc-800 text-[10px] cursor-pointer"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" onclick="deleteReference(${idx})" class="py-1 px-2 rounded-lg bg-white text-rose-700 text-[10px] cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>`).join('');
+    }
+    function openQuickCitePicker() {
+      const s = document.getElementById('leftSidebar');
+      if (s.classList.contains('hidden')) { s.classList.remove('hidden'); try { localStorage.setItem(STORAGE_KEY_SIDEBAR, '1'); } catch (e) {} }
+      activateSidebarTab('tab-citas');
+    }
+    function saveReferenceFromForm() {
+      const key = document.getElementById('refKey').value.trim().replace(/\s+/g, '');
+      if (!key) { showToast('Escribe una clave.', 'warning'); return; }
+      const obj = { key, type: document.getElementById('refType').value, author: document.getElementById('refAuthor').value.trim(), title: document.getElementById('refTitle').value.trim(), year: document.getElementById('refYear').value.trim(), journal: document.getElementById('refJournal').value.trim(), volume: document.getElementById('refVolume').value.trim(), number: document.getElementById('refNumber').value.trim(), pages: document.getElementById('refPages').value.trim(), doi: document.getElementById('refDoi').value.trim(), url: document.getElementById('refUrl').value.trim() };
+      if (editingRefIndex >= 0) docState.references[editingRefIndex] = obj; else docState.references.push(obj);
+      resetRefForm(); renderReferencesList(); persistDocument(); showToast(`Referencia "${key}" guardada.`, 'success');
+    }
+    function editReference(i) {
+      const r = docState.references[i]; if (!r) return;
+      editingRefIndex = i;
+      document.getElementById('refFormTitle').textContent = `Editando: ${r.key}`;
+      document.getElementById('refCancelEditBtn').classList.remove('hidden');
+      ['Key', 'Type', 'Author', 'Title', 'Year', 'Journal', 'Volume', 'Number', 'Pages', 'Doi', 'Url'].forEach(k => { document.getElementById('ref' + k).value = r[k.toLowerCase()] || ''; });
+    }
+    function resetRefForm() {
+      editingRefIndex = -1;
+      document.getElementById('refFormTitle').textContent = 'Nueva referencia';
+      document.getElementById('refCancelEditBtn').classList.add('hidden');
+      ['refKey', 'refAuthor', 'refTitle', 'refYear', 'refJournal', 'refVolume', 'refNumber', 'refPages', 'refDoi', 'refUrl'].forEach(id => { document.getElementById(id).value = ''; });
+    }
+    function deleteReference(i) { docState.references.splice(i, 1); renderReferencesList(); persistDocument(); }
+    function insertCitationIntoEditor(key) {
+      const cmd = `\\cite{${key}}`;
+      copyTextFallback(cmd, `${cmd} copiado e insertado.`);
+      const t = docState.blocks.find(b => b.id === lastFocusedParagraphId && b.type === 'paragraph') || [...docState.blocks].reverse().find(b => b.type === 'paragraph');
+      if (t) { pushHistorySnapshot(); t.html = (t.html || '') + ` ${cmd}`; compileDocument(false); persistDocument(); }
+    }
+    document.getElementById('bibFileInput').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        const re = /@(\w+)\s*\{\s*([^,\s]+)\s*,([\s\S]*?)\n\}/g;
+        let m, n = 0;
+        while ((m = re.exec(ev.target.result)) !== null) {
+          const g = name => (m[3].match(new RegExp(`${name}\\s*=\\s*[\\{"]([^\\}"]*)[\\}"]`, 'i')) || [])[1]?.trim() || '';
+          docState.references.push({ key: m[2].trim(), type: m[1].toLowerCase(), author: g('author'), title: g('title'), year: g('year'), journal: g('journal') || g('publisher') || g('school'), volume: g('volume'), number: g('number'), pages: g('pages'), doi: g('doi'), url: g('url') });
+          n++;
+        }
+        renderReferencesList(); persistDocument(); showToast(`Importadas ${n} referencias.`, 'success');
+      };
+      r.readAsText(f); e.target.value = '';
+    });
+
+    /*************************************************************************
+     * 11. EXPORTACIÓN ZIP / PDF / JSON / VISTAS
+     *************************************************************************/
+    function getCleanProjectJsonObject(strip = false) {
+      return { template: docState.template, font: docState.font, references: docState.references, blocks: docState.blocks.map(b => (b.type === 'image' && strip) ? { id: b.id, type: 'image', filename: b.filename, path: `imagenes/${b.filename}`, caption: b.caption || '', width: b.width || '0.75', label: b.label || '' } : b) };
+    }
+    function exportPDF() { switchView('editor'); compileDocument(false); setTimeout(() => window.print(), 120); }
+    function dataUrlToUint8Array(u) { const b = atob(u.split(',')[1]); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+
+    async function exportProjectZip() {
+      try {
+        if (typeof JSZip === 'undefined') { showToast('JSZip no disponible.', 'error'); return; }
+        const zip = new JSZip();
+        const base = getResolvedBaseFilename();
+        const tex = latexHasUnsavedChanges ? document.getElementById('latexEditableTextarea').value : generateLatexDocument();
+        zip.file(docState.template?.mode === 'chapter' ? `${base}.tex` : 'documento.tex', tex);
+        zip.file('proyecto.json', JSON.stringify(getCleanProjectJsonObject(true), null, 2));
+        if (docState.references.length) zip.file('bibliografia.bib', generateBibtexDocument());
+        const fold = zip.folder('imagenes');
+        docState.blocks.forEach(b => { if (b.type === 'image' && b.src?.startsWith('data:')) fold.file(b.filename, dataUrlToUint8Array(b.src)); });
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `${base}.zip`; a.click(); URL.revokeObjectURL(url);
+        showToast(`Exportado "${base}.zip".`, 'success');
+      } catch (e) { showToast('Error al crear .zip.', 'error'); }
+    }
+
+    document.getElementById('zipFileInput').addEventListener('change', async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const zip = await JSZip.loadAsync(f);
+        const jf = zip.file('proyecto.json'); if (!jf) { showToast('Falta proyecto.json.', 'error'); return; }
+        const loaded = JSON.parse(await jf.async('string'));
+        if (Array.isArray(loaded.blocks)) {
+          for (const b of loaded.blocks) {
+            if (b.type === 'image') {
+              const entry = zip.file(b.path || `imagenes/${b.filename}`);
+              if (entry) b.src = `data:${/\.jpe?g$/i.test(b.filename) ? 'image/jpeg' : 'image/png'};base64,${await entry.async('base64')}`;
+            }
+          }
+        }
+        docState = { template: loaded.template || null, font: loaded.font || docState.font, references: loaded.references || [], blocks: loaded.blocks || [] };
+        applyDocumentFont(docState.font); applyPageStyleFromTemplate(); renderTemplatesPanel(); renderReferencesList(); compileDocument(false); persistDocument(); switchView('editor');
+        showToast(`Proyecto "${f.name}" cargado.`, 'success');
+      } catch (err) { showToast('Error abriendo .zip.', 'error'); }
+      e.target.value = '';
+    });
+
+    function copyTextFallback(text, msg) { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.left = '-9999px'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); showToast(msg, 'success'); } catch (e) {} t.remove(); }
+    function downloadTextFile(name, content, mime = 'text/plain;charset=utf-8') { const b = new Blob([content], { type: mime }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = name; a.click(); URL.revokeObjectURL(u); showToast(`"${name}" descargado.`, 'success'); }
+    function copyLatexCode() { copyTextFallback(latexHasUnsavedChanges ? document.getElementById('latexEditableTextarea').value : generateLatexDocument(), 'LaTeX copiado.'); }
+    function copyBibtexCode() { copyTextFallback(generateBibtexDocument(), 'BibTeX copiado.'); }
+    function copyProjectJson() { copyTextFallback(JSON.stringify(getCleanProjectJsonObject(false), null, 2), 'JSON copiado.'); }
+    function downloadTexOnly() { downloadTextFile(`${getResolvedBaseFilename()}.tex`, latexHasUnsavedChanges ? document.getElementById('latexEditableTextarea').value : generateLatexDocument()); }
+    function downloadBibOnly() { downloadTextFile('bibliografia.bib', generateBibtexDocument()); }
+    function renderBibtexPreview() { document.getElementById('bibtexPreviewPre').textContent = generateBibtexDocument(); }
+    function renderJsonPreview() { document.getElementById('jsonPreviewPre').textContent = JSON.stringify(getCleanProjectJsonObject(true), null, 2); }
+    function refreshSidebarJson() { document.getElementById('sidebarJsonTextarea').value = JSON.stringify(getCleanProjectJsonObject(false), null, 2); }
+    function importProjectJsonFile(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { document.getElementById('sidebarJsonTextarea').value = ev.target.result; loadFromSidebarJson(); };
+      r.readAsText(f);
+      e.target.value = '';
+    }
+    function loadFromSidebarJson() {
+      try {
+        const p = JSON.parse(document.getElementById('sidebarJsonTextarea').value.trim());
+        if (!Array.isArray(p.blocks)) { showToast('El JSON debe incluir "blocks".', 'error'); return; }
+        pushHistorySnapshot();
+        docState = { template: p.template !== undefined ? p.template : docState.template, font: p.font || docState.font, references: p.references || docState.references, blocks: p.blocks };
+        applyDocumentFont(docState.font); applyPageStyleFromTemplate(); renderTemplatesPanel(); renderReferencesList(); compileDocument(true); persistDocument(); switchView('editor');
+      } catch (e) { showToast('JSON inválido.', 'error'); }
+    }
+    function confirmResetDocument() {
+      pushHistorySnapshot();
+      docState = createBlankDocument();
+      setLatexDirty(false);
+      applyDocumentFont(docState.font); applyPageStyleFromTemplate(); renderTemplatesPanel(); renderReferencesList(); compileDocument(false); persistDocument(); switchView('editor');
+      showToast('Documento reiniciado en blanco.', 'info');
+    }
+
+    function switchView(view) {
+      currentView = view;
+      ['editor', 'latex', 'bibtex', 'json'].forEach(v => {
+        document.getElementById('view' + v[0].toUpperCase() + v.slice(1)).classList.toggle('hidden', view !== v);
+        document.getElementById('viewBtn' + v[0].toUpperCase() + v.slice(1)).classList.toggle('active', view === v);
+      });
+      if (view === 'latex' && !latexHasUnsavedChanges) document.getElementById('latexEditableTextarea').value = generateLatexDocument();
+      if (view === 'bibtex') renderBibtexPreview();
+      if (view === 'json') renderJsonPreview();
+      if (view === 'editor') compileDocument(false);
+    }
+
+    function activateSidebarTab(id) {
+      document.querySelectorAll('.sidebar-tab').forEach(b => b.classList.toggle('active-tab', b.getAttribute('data-tab') === id));
+      document.querySelectorAll('.sidebar-panel').forEach(p => p.classList.toggle('hidden', p.id !== id));
+    }
+    document.querySelectorAll('.sidebar-tab').forEach(btn => btn.addEventListener('click', () => activateSidebarTab(btn.getAttribute('data-tab'))));
+    document.getElementById('toggleSidebarBtn').addEventListener('click', () => {
+      const h = document.getElementById('leftSidebar').classList.toggle('hidden');
+      try { localStorage.setItem(STORAGE_KEY_SIDEBAR, h ? '0' : '1'); } catch (e) {}
+    });
+    document.getElementById('quickExportZipBtn').addEventListener('click', exportProjectZip);
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        if (localStorage.getItem(STORAGE_KEY_DARK) === '1') applyDarkMode(true);
+        if (localStorage.getItem(STORAGE_KEY_SIDEBAR) === '0') document.getElementById('leftSidebar').classList.add('hidden');
+      } catch (e) {}
+      applyDocumentFont(docState.font);
+      applyPageStyleFromTemplate();
+      renderTemplatesPanel();
+      renderReferencesList();
+      updateFilenameUI();
+      updateUndoRedoButtons();
+      compileDocument(false);
+      window.addEventListener('load', () => compileDocument(false));
+
+      // Autocargar plantillas públicas listadas en index.json (raíz del repositorio)
+      try {
+        const res = await fetch('index.json');
+        if (res.ok) {
+          const list = await res.json();
+          const items = Array.isArray(list) ? list : (list.templates || []);
+          for (const item of items) {
+            const file = typeof item === 'string' ? item : item.file;
+            const r = await fetch(file);
+            if (r.ok) {
+              const tpl = normalizeTemplateObject(await r.json());
+              const idx = templates.findIndex(t => t.id === tpl.id);
+              if (idx >= 0) templates[idx] = tpl; else templates.push(tpl);
+            }
+          }
+          saveTemplatesToStorage();
+          renderTemplatesPanel();
+        }
+      } catch (e) { /* Silencioso si se abre como archivo local sin servidor */ }
+    });
+  </script>
+</body>
+</html>

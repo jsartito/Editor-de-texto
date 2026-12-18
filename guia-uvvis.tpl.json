@@ -1,0 +1,658 @@
+{
+  "schemaVersion": "1.0",
+  "id": "guia-uvvis",
+  "name": "Guía Completa de Uso (LaTeX Studio v8)",
+  "category": "Guía / Referencia",
+  "description": "Manual interactivo en formato de plantilla con ejemplos de química analítica UV-Vis, instrucciones de importación y exportación.",
+  "filenamePattern": "{curso}_{actividad}_{carnet}",
+  "mode": "document",
+  "font": {
+    "name": "Source Serif 4",
+    "family": "'Source Serif 4', Georgia, serif",
+    "source": "google",
+    "query": "Source+Serif+4:ital,wght@0,400;0,700;1,400"
+  },
+  "latex": {
+    "documentClass": "article",
+    "options": [
+      "11pt",
+      "letterpaper"
+    ],
+    "margins": {
+      "top": "2.0cm",
+      "bottom": "2.0cm",
+      "left": "2.4cm",
+      "right": "2.0cm"
+    },
+    "lineHeight": 1.5,
+    "language": "spanish",
+    "packages": [
+      "amsmath,amssymb",
+      "graphicx",
+      "float",
+      "booktabs",
+      "caption"
+    ],
+    "bibStyle": "apacite",
+    "extraPreamble": "% --- Nombres y numeración por sección ---\n\\addto\\captionsspanish{\\renewcommand{\\tablename}{Cuadro}}\n\\numberwithin{equation}{section}\n\\numberwithin{table}{section}\n\\numberwithin{figure}{section}\n\\captionsetup[table]{labelsep=period, labelfont=bf, textfont=it, justification=raggedright, singlelinecheck=false, skip=4pt}\n\\newcommand{\\nota}[1]{\\par\\vspace{4pt}{\\footnotesize\\textit{Nota.} #1}}"
+  },
+  "header": {
+    "enabled": true,
+    "layout": "compact-grid"
+  },
+  "fields": [
+    {
+      "key": "universidad",
+      "label": "Universidad",
+      "type": "text",
+      "default": "Universidad del Valle de Guatemala",
+      "value": "Universidad del Valle de Guatemala"
+    },
+    {
+      "key": "curso",
+      "label": "Curso",
+      "type": "text",
+      "default": "Química Analítica",
+      "value": "Química Analítica"
+    },
+    {
+      "key": "actividad",
+      "label": "Actividad",
+      "type": "text",
+      "default": "Manual Completo v8",
+      "value": "Manual Completo v8"
+    },
+    {
+      "key": "nombre",
+      "label": "Nombre",
+      "type": "text",
+      "default": "Nombre del Estudiante",
+      "value": "Nombre del Estudiante"
+    },
+    {
+      "key": "carnet",
+      "label": "Carnet",
+      "type": "text",
+      "default": "000000",
+      "value": "000000"
+    },
+    {
+      "key": "fecha",
+      "label": "Fecha",
+      "type": "date",
+      "default": "2026-12-18",
+      "value": "2026-12-18"
+    }
+  ],
+  "starterBlocks": [
+    {
+      "id": "s1_h1",
+      "type": "heading",
+      "level": 1,
+      "text": "Cómo importar proyectos, plantillas, citas e imágenes"
+    },
+    {
+      "id": "s1_t_title",
+      "type": "paragraph",
+      "html": "<b>Cuadro 1.1.</b> <i>Resumen rápido de qué archivo se carga en cada pestaña de LaTeX Studio v8.</i>"
+    },
+    {
+      "id": "s1_tab",
+      "type": "table",
+      "label": "tab:importacion",
+      "headers": [
+        "Tipo de archivo",
+        "Propiedad clave",
+        "Dónde se carga",
+        "Botón exacto"
+      ],
+      "rows": [
+        [
+          "Proyecto completo (.json)",
+          "\"blocks\": [ ... ]",
+          "Pestaña <b>Archivo</b>",
+          "Cargar / Editar JSON → Aplicar JSON"
+        ],
+        [
+          "Plantilla (.tpl.json)",
+          "\"starterBlocks\": [ ... ]",
+          "Pestaña <b>Plant.</b>",
+          "Importar .tpl.json"
+        ],
+        [
+          "Proyecto empaquetado (.zip)",
+          "proyecto.json + imagenes/",
+          "Pestaña <b>Archivo</b>",
+          "Abrir / Importar .zip"
+        ],
+        [
+          "Bibliografía (.bib)",
+          "@article / @book / @misc",
+          "Pestaña <b>Citas</b>",
+          "Importar .bib"
+        ],
+        [
+          "Fuente local (.ttf/.otf/.woff2)",
+          "Archivo binario de fuente",
+          "Pestaña <b>Fuentes</b>",
+          "Elegir archivo"
+        ]
+      ]
+    },
+    {
+      "id": "s1_t_note",
+      "type": "paragraph",
+      "html": "<i>Nota.</i> Si el editor muestra el error <i>\"El JSON debe incluir blocks\"</i>, pegaste una plantilla (.tpl.json) en la pestaña Archivo en lugar de importarla en Plant."
+    },
+    {
+      "id": "s1_how",
+      "type": "paragraph",
+      "html": "<b>¿Cómo se hace paso a paso?</b>"
+    },
+    {
+      "id": "s1_h_1",
+      "type": "paragraph",
+      "html": "1) <b>Cargar un proyecto completo (.json):</b> Ve a <b>Archivo → Cargar / Editar JSON</b>, borra el texto anterior, pega el bloque JSON completo (debe contener la lista <i>\"blocks\"</i>) y pulsa <b>Aplicar JSON</b>."
+    },
+    {
+      "id": "s1_h_2",
+      "type": "paragraph",
+      "html": "2) <b>Importar una plantilla reutilizable (.tpl.json):</b> Ve a <b>Plant. → Importar .tpl.json</b> y selecciona el archivo. Luego pulsa <b>Aplicar</b> en su tarjeta."
+    },
+    {
+      "id": "s1_h_3",
+      "type": "paragraph",
+      "html": "3) <b>Abrir un proyecto .zip:</b> Usa <b>Archivo → Abrir / Importar .zip</b> para restaurar automáticamente el documento, sus imágenes de la carpeta <i>imagenes/</i>, la tipografía y las referencias BibTeX."
+    },
+    {
+      "id": "s1_h_4",
+      "type": "paragraph",
+      "html": "4) <b>Importar referencias (.bib):</b> En <b>Citas → Importar .bib</b> puedes cargar un archivo exportado de Zotero, Mendeley u Overleaf."
+    },
+    {
+      "id": "pb_1",
+      "type": "pagebreak"
+    },
+    {
+      "id": "s2_h1",
+      "type": "heading",
+      "level": 1,
+      "text": "Texto, formato, citas y referencias cruzadas"
+    },
+    {
+      "id": "s2_h2",
+      "type": "heading",
+      "level": 2,
+      "text": "Ejemplo de subtítulo H2 con matemática ($\\lambda_{\\max} = 525$ nm)"
+    },
+    {
+      "id": "s2_h3",
+      "type": "heading",
+      "level": 3,
+      "text": "Ejemplo de sub-subtítulo H3 en cursiva"
+    },
+    {
+      "id": "s2_p1",
+      "type": "paragraph",
+      "html": "El permanganato de potasio ($\\text{KMnO}_4$) absorbe intensamente en la región visible ($\\lambda_{\\max} = 525$ nm), lo que permite cuantificarlo por espectrofotometría UV-Vis \\cite{skoog2014}. En disoluciones diluidas, la absorbancia sigue la ley de Beer-Lambert (Ecuación \\eqref{eq:beer}) y se valida mediante regresión lineal \\cite{harris2016, miller2010}."
+    },
+    {
+      "id": "s2_p2",
+      "type": "paragraph",
+      "html": "Estilos en línea disponibles: <b>negrita</b>, <i>cursiva</i>, <u>subrayado</u>, superíndices y subíndices escritos en LaTeX ($\\text{cm}^{-1}$, $\\text{mol}^{-1}$, $\\text{H}_2\\text{O}$, $\\text{MnO}_4^-$) y fórmulas dentro de texto como $A = \\varepsilon b C$ o $R^2 > 0.995$."
+    },
+    {
+      "id": "s2_p3",
+      "type": "paragraph",
+      "html": "Ejemplos de referencias cruzadas resueltas automáticamente: Cuadro \\ref{tab:importacion}, Cuadro \\ref{tab:calibracion}, Ecuación \\eqref{eq:dilucion}, Figura \\ref{fig:calibracion} y Figura \\ref{fig:recuperacion}."
+    },
+    {
+      "id": "s2_how",
+      "type": "paragraph",
+      "html": "<b>¿Cómo se hace?</b>"
+    },
+    {
+      "id": "s2_h_1",
+      "type": "paragraph",
+      "html": "1) <b>Formato:</b> Selecciona texto y usa los botones <b>B</b>, <i>I</i>, <u>U</u>, superíndice ($x^n$), subíndice ($x_n$), viñetas o limpiar formato en la cinta superior. Para notación científica y fórmulas químicas, es preferible escribirlas en LaTeX entre <i>$...$</i> (por ejemplo <i>$x^2$</i> o <i>$x_2$</i>) en lugar de usar caracteres Unicode."
+    },
+    {
+      "id": "s2_h_2",
+      "type": "paragraph",
+      "html": "2) <b>Fórmulas en línea:</b> Escríbelas entre signos de dólar (<i>$...$</i>). Al salir del párrafo se compilan con KaTeX; al hacer clic para editar vuelve a mostrarse el código original."
+    },
+    {
+      "id": "s2_h_3",
+      "type": "paragraph",
+      "html": "3) <b>Botón Ref. (citas y referencias):</b> Pulsa <b>Ref.</b> en la cinta superior. El modal lista cada etiqueta con su tipo (<i>Figura</i>, <i>Cuadro</i>, <i>Ecuación</i> o <i>Cita parentética</i>) e inserta la forma correcta."
+    },
+    {
+      "id": "s2_h_4",
+      "type": "paragraph",
+      "html": "4) <b>Seleccionar texto vs. mover bloques:</b> Arrastra el mouse libremente sobre cualquier texto para seleccionarlo. Para mover un bloque, sujeta el ícono de agarre en su barra flotante superior o usa las flechas. Con <b>Ctrl+Clic</b> puedes seleccionar varios bloques a la vez."
+    },
+    {
+      "id": "pb_2",
+      "type": "pagebreak"
+    },
+    {
+      "id": "s3_h1",
+      "type": "heading",
+      "level": 1,
+      "text": "Ecuaciones (MathLive) y numeración automática"
+    },
+    {
+      "id": "s3_p1",
+      "type": "paragraph",
+      "html": "Ecuación numerada — Ley de Beer-Lambert:"
+    },
+    {
+      "id": "s3_eq1",
+      "type": "equation",
+      "latex": "A = \\varepsilon \\cdot b \\cdot C",
+      "numbered": true,
+      "label": "eq:beer"
+    },
+    {
+      "id": "s3_p2",
+      "type": "paragraph",
+      "html": "Ecuación numerada — Dilución de estándares:"
+    },
+    {
+      "id": "s3_eq2",
+      "type": "equation",
+      "latex": "C_1 V_1 = C_2 V_2",
+      "numbered": true,
+      "label": "eq:dilucion"
+    },
+    {
+      "id": "s3_p3",
+      "type": "paragraph",
+      "html": "Ecuación numerada — Despeje de la concentración problema a partir de la curva:"
+    },
+    {
+      "id": "s3_eq3",
+      "type": "equation",
+      "latex": "C_x = \\frac{A_x - b_0}{m}",
+      "numbered": true,
+      "label": "eq:regresion"
+    },
+    {
+      "id": "s3_p4",
+      "type": "paragraph",
+      "html": "Ecuación sin numerar — Error relativo porcentual:"
+    },
+    {
+      "id": "s3_eq4",
+      "type": "equation",
+      "latex": "E_r(\\%) = \\left|\\frac{C_{\\text{exp}} - C_{\\text{ref}}}{C_{\\text{ref}}}\\right| \\times 100",
+      "numbered": false,
+      "label": ""
+    },
+    {
+      "id": "s3_how",
+      "type": "paragraph",
+      "html": "<b>¿Cómo se hace?</b>"
+    },
+    {
+      "id": "s3_h_1",
+      "type": "paragraph",
+      "html": "1) <b>Insertar:</b> Pasa el cursor entre dos bloques y pulsa <b>+ → Ecuación</b> (o desde la cinta superior)."
+    },
+    {
+      "id": "s3_h_2",
+      "type": "paragraph",
+      "html": "2) <b>Escribir rápido en MathLive:</b> Usa <i>/</i> para fracciones, <i>_</i> para subíndices, <i>^</i> para superíndices, o abre el teclado visual con el botón <b>Símbolos</b>."
+    },
+    {
+      "id": "s3_h_3",
+      "type": "paragraph",
+      "html": "3) <b>Numerar y etiquetar:</b> Activa o desactiva la casilla <b>Num.</b> y define <i>\\label{eq:nombre}</i>. Al salir del campo de etiqueta, todas las referencias <i>\\eqref{...}</i> del documento se recalculan solas."
+    },
+    {
+      "id": "pb_3",
+      "type": "pagebreak"
+    },
+    {
+      "id": "s4_h1",
+      "type": "heading",
+      "level": 1,
+      "text": "Cuadros (tablas) con KaTeX, títulos y notas"
+    },
+    {
+      "id": "s4_t1_t",
+      "type": "paragraph",
+      "html": "<b>Cuadro 4.1.</b> <i>Datos de la curva de calibración UV-Vis para $\\text{KMnO}_4$ a $\\lambda_{\\max} = 525$ nm.</i>"
+    },
+    {
+      "id": "s4_tab1",
+      "type": "table",
+      "label": "tab:calibracion",
+      "headers": [
+        "Estándar",
+        "Concentración $C$ ($\\mu$M)",
+        "Absorbancia $A$",
+        "Desv. Est. ($\\pm s$)"
+      ],
+      "rows": [
+        [
+          "Blanco",
+          "0.0",
+          "0.002",
+          "0.001"
+        ],
+        [
+          "E1",
+          "50.0",
+          "0.121",
+          "0.002"
+        ],
+        [
+          "E2",
+          "100.0",
+          "0.244",
+          "0.003"
+        ],
+        [
+          "E3",
+          "150.0",
+          "0.365",
+          "0.002"
+        ],
+        [
+          "E4",
+          "200.0",
+          "0.489",
+          "0.004"
+        ],
+        [
+          "E5",
+          "250.0",
+          "0.608",
+          "0.003"
+        ]
+      ]
+    },
+    {
+      "id": "s4_t1_n",
+      "type": "paragraph",
+      "html": "<i>Nota.</i> Mediciones realizadas por triplicado ($n = 3$) en celda de cuarzo de $b = 1.00$ cm. Elaboración propia."
+    },
+    {
+      "id": "s4_how",
+      "type": "paragraph",
+      "html": "<b>¿Cómo se hace?</b>"
+    },
+    {
+      "id": "s4_h_1",
+      "type": "paragraph",
+      "html": "1) <b>Fórmulas en encabezados y celdas:</b> Escribe <i>$...$</i> directamente dentro de cualquier celda o título de columna."
+    },
+    {
+      "id": "s4_h_2",
+      "type": "paragraph",
+      "html": "2) <b>Insertar y fusionar celdas:</b> Pasa el cursor por los bordes izquierdo y superior para usar los botones <b>+</b> entre filas o columnas. Usa <b>Fusionar →</b>, <b>Fusionar ↓</b>, <b>Separar</b> o <b>Ctrl+Clic</b> en varias celdas y pulsa <b>Fusionar sel.</b>"
+    },
+    {
+      "id": "s4_h_3",
+      "type": "paragraph",
+      "html": "3) <b>Navegación y pegado desde Excel:</b> Muévete con <b>Tab</b> y <b>Shift+Tab</b> o usa <b>Pegar datos</b> para importar rangos copiados de Excel o Google Sheets."
+    },
+    {
+      "id": "pb_4",
+      "type": "pagebreak"
+    },
+    {
+      "id": "s5_h1",
+      "type": "heading",
+      "level": 1,
+      "text": "Gráficos interactivos (Dispersión, Barras y Circular)"
+    },
+    {
+      "id": "s5_c_scatter",
+      "type": "chart",
+      "chartType": "scatter",
+      "title": "Curva de calibración UV-Vis (con linealización)",
+      "xLabel": "Concentración (uM)",
+      "yLabel": "Absorbancia (525 nm)",
+      "linearize": true,
+      "pieLabelMode": "both",
+      "highlightSlice": -1,
+      "controlsOpen": false,
+      "label": "fig:calibracion",
+      "data": [
+        {
+          "label": "0",
+          "y": 0.002
+        },
+        {
+          "label": "50",
+          "y": 0.121
+        },
+        {
+          "label": "100",
+          "y": 0.244
+        },
+        {
+          "label": "150",
+          "y": 0.365
+        },
+        {
+          "label": "200",
+          "y": 0.489
+        },
+        {
+          "label": "250",
+          "y": 0.608
+        }
+      ],
+      "customLatex": ""
+    },
+    {
+      "id": "s5_c_bar",
+      "type": "chart",
+      "chartType": "bar",
+      "title": "Recuperación en muestras fortificadas (%)",
+      "xLabel": "Muestra",
+      "yLabel": "Recuperación (%)",
+      "linearize": false,
+      "pieLabelMode": "both",
+      "highlightSlice": -1,
+      "controlsOpen": false,
+      "label": "fig:recuperacion",
+      "data": [
+        {
+          "label": "M1",
+          "y": 98.2
+        },
+        {
+          "label": "M2",
+          "y": 101.4
+        },
+        {
+          "label": "M3",
+          "y": 96.9
+        },
+        {
+          "label": "M4",
+          "y": 99.6
+        }
+      ],
+      "customLatex": ""
+    },
+    {
+      "id": "s5_c_pie",
+      "type": "chart",
+      "chartType": "pie",
+      "title": "Contribución estimada a la incertidumbre total",
+      "xLabel": "",
+      "yLabel": "",
+      "linearize": false,
+      "pieLabelMode": "both",
+      "highlightSlice": 0,
+      "controlsOpen": false,
+      "label": "fig:incertidumbre",
+      "data": [
+        {
+          "label": "Curva de calibración",
+          "y": 48
+        },
+        {
+          "label": "Preparación de diluciones",
+          "y": 29
+        },
+        {
+          "label": "Ruido del detector",
+          "y": 15
+        },
+        {
+          "label": "Celda y paso óptico",
+          "y": 8
+        }
+      ],
+      "customLatex": ""
+    },
+    {
+      "id": "s5_how",
+      "type": "paragraph",
+      "html": "<b>¿Cómo se hace?</b>"
+    },
+    {
+      "id": "s5_h_1",
+      "type": "paragraph",
+      "html": "1) <b>Ocultar o mostrar controles:</b> Pasa el cursor sobre cualquier gráfico y pulsa <b>Editar gráfico</b>. Al hacer clic fuera del cuadro del gráfico, el menú de opciones se cierra automáticamente."
+    },
+    {
+      "id": "s5_h_2",
+      "type": "paragraph",
+      "html": "2) <b>Dispersión con linealización:</b> Activa o desactiva la casilla <b>Linealizar</b> para calcular la recta de regresión ($y = mx + b$ y $R^2$)."
+    },
+    {
+      "id": "s5_h_3",
+      "type": "paragraph",
+      "html": "3) <b>Gráfico circular limpio:</b> Las porciones no llevan texto encimado; la leyenda lateral permite elegir <i>Valor + %</i>, <i>Solo %</i> o <i>Solo valor</i>, y resaltar una porción por índice (0 = primera)."
+    },
+    {
+      "id": "pb_5",
+      "type": "pagebreak"
+    },
+    {
+      "id": "s6_h1",
+      "type": "heading",
+      "level": 1,
+      "text": "Código LaTeX personalizado (TikZ/pgfplots) e imágenes"
+    },
+    {
+      "id": "s6_c_latex",
+      "type": "chart",
+      "chartType": "latex",
+      "title": "Espectro UV-Vis simulado (TikZ/pgfplots)",
+      "xLabel": "",
+      "yLabel": "",
+      "linearize": false,
+      "pieLabelMode": "both",
+      "highlightSlice": -1,
+      "controlsOpen": false,
+      "label": "fig:espectro",
+      "data": [],
+      "customLatex": "\\begin{figure}[H]\n  \\centering\n  \\begin{tikzpicture}\n    \\begin{axis}[width=0.80\\textwidth, height=6.0cm, xlabel={$\\lambda$ (nm)}, ylabel={Absorbancia}, grid=major, domain=420:630, samples=90]\n      \\addplot[thick, black] {0.61*exp(-((x-525)^2)/(2*24^2))};\n    \\end{axis}\n  \\end{tikzpicture}\n  \\caption{Espectro simulado para $\\text{KMnO}_4$ centrado en $\\lambda_{\\max} = 525$ nm.}\n  \\label{fig:espectro}\n\\end{figure}"
+    },
+    {
+      "id": "s6_img_ph",
+      "type": "paragraph",
+      "html": "<b>[AQUÍ VA UNA IMAGEN EXTERNA]</b> — Borra este párrafo y pega cualquier fotografía o gráfica con <b>Ctrl+V</b>."
+    },
+    {
+      "id": "s6_how",
+      "type": "paragraph",
+      "html": "<b>¿Cómo se hace?</b>"
+    },
+    {
+      "id": "s6_h_1",
+      "type": "paragraph",
+      "html": "1) <b>Código TikZ/pgfplots intacto:</b> Inserta un bloque <b>Gráfico</b>, cambia el selector a <b>Código LaTeX (pgfplots/tikz)</b> y pega tu código."
+    },
+    {
+      "id": "s6_h_2",
+      "type": "paragraph",
+      "html": "2) <b>Imágenes:</b> Insértalas con <b>+ → Imagen</b> o pegando con <b>Ctrl+V</b>. Al guardar como <b>.zip</b> se incluyen dentro de <i>imagenes/</i>."
+    },
+    {
+      "id": "pb_6",
+      "type": "pagebreak"
+    },
+    {
+      "id": "s7_h1",
+      "type": "heading",
+      "level": 1,
+      "text": "Márgenes, tipografías, edición .tex, vista PDF y atajos"
+    },
+    {
+      "id": "s7_t_t",
+      "type": "paragraph",
+      "html": "<b>Cuadro 7.1.</b> <i>Atajos de teclado y opciones principales de productividad.</i>"
+    },
+    {
+      "id": "s7_tab",
+      "type": "table",
+      "label": "tab:atajos",
+      "headers": [
+        "Acción",
+        "Atajo / Botón",
+        "Resultado"
+      ],
+      "rows": [
+        [
+          "Compilar y paginar",
+          "Ctrl+Enter o clic en bordes grises",
+          "Renderiza KaTeX, citas, refs y páginas"
+        ],
+        [
+          "Guardar manualmente",
+          "Ctrl+S",
+          "Guarda en el navegador con hora"
+        ],
+        [
+          "Deshacer / Rehacer",
+          "Ctrl+Z / Ctrl+Y",
+          "Revierte o rehace cambios de bloques"
+        ],
+        [
+          "Selección múltiple",
+          "Ctrl+Clic en bloques o celdas",
+          "Mueve, duplica, elimina o fusiona en lote"
+        ],
+        [
+          "Vista previa limpia",
+          "Botón Vista PDF (ojo abajo der.)",
+          "Oculta controles y botones +"
+        ],
+        [
+          "Salir / Cerrar menús",
+          "Esc",
+          "Cierra popovers, selección o Vista PDF"
+        ]
+      ]
+    },
+    {
+      "id": "s7_how",
+      "type": "paragraph",
+      "html": "<b>¿Cómo se hace?</b>"
+    },
+    {
+      "id": "s7_h_1",
+      "type": "paragraph",
+      "html": "1) <b>Márgenes por lado e interlineado:</b> En la pestaña <b>Plant.</b> tienes cuatro campos independientes (<i>Sup.</i>, <i>Inf.</i>, <i>Izq.</i>, <i>Der.</i>) y el control de interlineado."
+    },
+    {
+      "id": "s7_h_2",
+      "type": "paragraph",
+      "html": "2) <b>Tipografías:</b> En la pestaña <b>Fuentes</b> elige una fuente de Google Fonts, pega el nombre/URL de cualquier otra o sube un archivo local (<i>.ttf</i>, <i>.otf</i>, <i>.woff2</i>)."
+    },
+    {
+      "id": "s7_h_3",
+      "type": "paragraph",
+      "html": "3) <b>Edición bidireccional de LaTeX .tex:</b> Abre la pestaña superior <b>LaTeX .tex</b> para editar el código directamente y aplica los cambios a la Hoja o descarga el <i>.tex</i> / <i>.zip</i>."
+    }
+  ]
+}
