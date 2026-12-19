@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "id": "guia-uvvis",
-  "name": "Guía Completa de Uso (LaTeX Studio v8)",
+  "name": "Guía Completa de Uso",
   "category": "Guía / Referencia",
   "description": "Manual interactivo en formato de plantilla con ejemplos de química analítica UV-Vis, instrucciones de importación y exportación.",
   "filenamePattern": "{curso}_{actividad}_{carnet}",
