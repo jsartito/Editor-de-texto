@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LaTeX Studio </title>
+  <title>LaTeX Studio — Editor Interactivo</title>
 
   <!--
     =========================================================================
@@ -832,14 +832,166 @@
     body.dark-mode .theme-swatch.active-swatch {
       box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #ffffff;
     }
-    .theme-swatch:hover { transform: scale(1.12); }
-    .theme-swatch.active-swatch {
-      border-color: #18181b;
-      box-shadow: 0 0 0 2px #ffffff inset;
+
+
+
+    /* =====================================================================
+       v9: ESTILO APA 7 (TABLAS SIN BORDES VERTICALES), TÍTULOS AUTOMÁTICOS
+           Y BLOQUE DE ENCABEZADO PERSONALIZABLE
+       ===================================================================== */
+    .auto-caption-wrap {
+      margin-bottom: 6px;
+      text-align: left;
+      line-height: 1.5;
     }
-    body.dark-mode .theme-swatch.active-swatch {
-      border-color: #ffffff;
-      box-shadow: 0 0 0 2px #0f172a inset;
+    .auto-caption-num {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: #000000;
+    }
+    .auto-caption-title {
+      font-style: italic;
+      font-size: 0.94rem;
+      color: #000000;
+    }
+    .auto-note-wrap {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: #000000;
+      text-align: left;
+    }
+    .doc-table.apa7-table {
+      border-top: 1.5px solid #000000;
+      border-bottom: 1.5px solid #000000;
+      border-left: none;
+      border-right: none;
+    }
+    .doc-table.apa7-table th,
+    .doc-table.apa7-table td {
+      border-left: none !important;
+      border-right: none !important;
+      border-top: none !important;
+      border-bottom: none !important;
+      background-color: #ffffff !important;
+    }
+    .doc-table.apa7-table thead th {
+      border-bottom: 1px solid #000000 !important;
+      text-align: center;
+      font-weight: 700;
+    }
+    .header-block-box {
+      font-family: var(--paper-font);
+      color: #000000;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+    }
+    .header-block-box.border-thick { border-bottom: 2px solid #000000; }
+    .header-block-box.border-thin { border-bottom: 1px solid #000000; }
+    .header-block-box.border-none { border-bottom: none; }
+    .header-free-editor {
+      min-height: 2em;
+      font-size: 0.96rem;
+      line-height: var(--paper-line-height);
+      color: #000000;
+    }
+    body.preview-mode .header-controls,
+    body.preview-mode .caption-meta-controls {
+      display: none !important;
+    }
+    @media print {
+      .header-controls,
+      .caption-meta-controls {
+        display: none !important;
+      }
+    }
+
+
+    /* =====================================================================
+       CORRECCIONES MODO OSCURO PARA INTERFAZ, MODALES Y CAMPOS DINÁMICOS
+       ===================================================================== */
+    body.dark-mode .bg-white { background-color: #1e293b !important; color: #f1f5f9 !important; }
+    body.dark-mode .bg-zinc-50 { background-color: #0f172a !important; color: #f1f5f9 !important; }
+    body.dark-mode .bg-zinc-100 { background-color: #334155 !important; color: #f1f5f9 !important; }
+    body.dark-mode .bg-zinc-200 { background-color: #475569 !important; color: #f8fafc !important; }
+    body.dark-mode .text-zinc-900,
+    body.dark-mode .text-zinc-800,
+    body.dark-mode .text-zinc-700 { color: #e2e8f0 !important; }
+    body.dark-mode .text-zinc-600,
+    body.dark-mode .text-zinc-500 { color: #94a3b8 !important; }
+    body.dark-mode .border-zinc-200,
+    body.dark-mode .border-zinc-300 { border-color: rgba(148, 163, 184, 0.25) !important; }
+    body.dark-mode .hover\:bg-zinc-100:hover,
+    body.dark-mode .hover\:bg-zinc-200:hover { background-color: #334155 !important; }
+    body.dark-mode #themeMenuPopover,
+    body.dark-mode #refPickerModal .floating-shell,
+    body.dark-mode #shortcutsModal .floating-shell {
+      background-color: #1e293b !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .soft-card input[type="text"],
+    body.dark-mode .soft-card input[type="date"],
+    body.dark-mode .soft-card input[type="number"],
+    body.dark-mode .soft-card select,
+    body.dark-mode .soft-card textarea {
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .page .bg-white { background-color: #ffffff !important; color: #09090b !important; }
+    body.dark-mode .page .bg-zinc-50 { background-color: #f4f4f5 !important; color: #09090b !important; }
+    body.dark-mode .page .bg-zinc-100 { background-color: #f4f4f5 !important; color: #09090b !important; }
+    body.dark-mode .page .text-zinc-900,
+    body.dark-mode .page .text-zinc-800,
+    body.dark-mode .page .text-zinc-700 { color: #18181b !important; }
+    body.dark-mode .page .text-zinc-500 { color: #71717a !important; }
+    body.dark-mode .page .border-zinc-200,
+    body.dark-mode .page .border-zinc-300 { border-color: #d4d4d8 !important; }
+
+    /* =====================================================================
+       v10: CONFIGURACIÓN COMPLETA DE TÍTULOS, NUMERACIÓN Y NOTA (TABLAS/FIGURAS)
+       ===================================================================== */
+    .auto-caption-wrap.inline-layout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .auto-caption-wrap.stacked-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .fmt-bold { font-weight: 700; }
+    .fmt-italic { font-style: italic; }
+    .fmt-normal { font-weight: 400; font-style: normal; }
+    .caption-meta-controls {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 4px;
+      color: #52525b;
+    }
+    .caption-meta-controls select,
+    .caption-meta-controls button {
+      border: 1px solid #d4d4d8;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #18181b;
+      padding: 1px 5px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .caption-meta-controls button.active-fmt {
+      background: #18181b;
+      color: #ffffff;
+      border-color: #18181b;
+    }
+    .auto-note-wrap.is-empty-note { opacity: 0.55; }
+    body.preview-mode .auto-note-wrap.is-empty-note { display: none !important; }
+    @media print {
+      .auto-note-wrap.is-empty-note { display: none !important; }
     }
 
     /* =====================================================================
@@ -951,6 +1103,9 @@
             <button type="button" onclick="toggleDarkMode()" class="w-full py-1.5 px-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-[11px] font-semibold flex items-center justify-center gap-2 cursor-pointer">
               <i id="darkModeMenuIcon" class="fa-solid fa-moon"></i><span id="darkModeMenuLabel">Modo oscuro</span>
             </button>
+            <button type="button" onclick="openShortcutsModal()" class="w-full py-1.5 px-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-[11px] font-semibold flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-keyboard"></i><span>Atajos de teclado</span>
+            </button>
           </div>
         </div>
 
@@ -1018,6 +1173,7 @@
         <button class="ribbon-btn" onclick="triggerImageFileInput()"><i class="fa-regular fa-image text-xs"></i><span>Imagen</span></button>
         <button class="ribbon-btn" onclick="openRefPickerModal()" title="Insertar referencia cruzada (\ref / \eqref)"><i class="fa-solid fa-link text-xs"></i><span>Ref.</span></button>
         <button class="ribbon-btn" onclick="openQuickCitePicker()" title="Insertar cita BibTeX"><i class="fa-solid fa-quote-right text-xs"></i><span>Cita</span></button>
+        <button class="ribbon-btn" onclick="addBlock('header')"><i class="fa-solid fa-heading text-xs"></i><span>Encab.</span></button>
         <button class="ribbon-btn" onclick="addBlock('pagebreak')"><i class="fa-solid fa-scissors text-xs"></i><span>Salto</span></button>
       </div>
     </nav>
@@ -1149,6 +1305,13 @@
                 <select id="tplMode" onchange="syncTemplateFormToState()" class="soft-input">
                   <option value="document">Documento</option>
                   <option value="chapter">Capítulo (\input)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] opacity-70 mb-0.5">Estilo editorial (tablas y figuras)</label>
+                <select id="tplStylePreset" onchange="syncTemplateFormToState()" class="soft-input">
+                  <option value="standard">Estándar</option>
+                  <option value="apa7">APA 7 (sin bordes verticales)</option>
                 </select>
               </div>
               <div>
@@ -1370,6 +1533,22 @@
     </div>
   </div>
 
+  <!-- Modal de atajos de teclado configurables (v9) -->
+  <div id="shortcutsModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="floating-shell bg-white w-full max-w-md p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold"><i class="fa-solid fa-keyboard mr-1.5"></i>Atajos de teclado configurables</h3>
+        <button onclick="closeShortcutsModal()" class="ribbon-btn-sm"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-[11px] text-zinc-500">Haz clic en un campo y presiona la combinación que prefieras (ej. <code>Ctrl+Shift+T</code> o <code>Alt+P</code>).</p>
+      <div id="shortcutsList" class="space-y-2 max-h-72 overflow-y-auto custom-scroll"></div>
+      <div class="flex items-center justify-between pt-2 border-t border-zinc-200">
+        <button type="button" onclick="resetShortcutsToDefault()" class="text-[11px] text-zinc-600 hover:text-black underline cursor-pointer">Restaurar por defecto</button>
+        <button type="button" onclick="closeShortcutsModal()" class="px-3 py-1.5 rounded-xl bg-zinc-900 text-white text-xs font-semibold cursor-pointer">Listo</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Barra flotante de acciones para múltiples bloques seleccionados (Ctrl+Clic) -->
   <div id="multiBlockBar" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 text-white rounded-full px-4 py-2 shadow-2xl flex items-center gap-2 text-xs font-medium">
     <span id="multiBlockCount" class="font-semibold pr-2 border-r border-white/20">0 bloques</span>
@@ -1392,6 +1571,88 @@
     const STORAGE_KEY_DOC = 'latex_studio_current_doc_v4';
     const STORAGE_KEY_DARK = 'latex_studio_dark_mode_v4';
     const STORAGE_KEY_THEME = 'latex_studio_theme_v8';
+    const STORAGE_KEY_SHORTCUTS = 'latex_studio_shortcuts_v9';
+
+    const DEFAULT_SHORTCUTS = {
+      compile: 'Ctrl+Enter',
+      save: 'Ctrl+S',
+      addParagraph: 'Alt+P',
+      addEquation: 'Alt+E',
+      addTable: 'Alt+T',
+      addChart: 'Alt+G',
+      addHeader: 'Alt+H'
+    };
+
+    const SHORTCUT_LABELS = {
+      compile: 'Compilar y paginar',
+      save: 'Guardar en navegador',
+      addParagraph: 'Insertar párrafo',
+      addEquation: 'Insertar ecuación',
+      addTable: 'Insertar tabla',
+      addChart: 'Insertar gráfico',
+      addHeader: 'Insertar encabezado'
+    };
+
+    let userShortcuts = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SHORTCUTS);
+        if (raw) return { ...DEFAULT_SHORTCUTS, ...JSON.parse(raw) };
+      } catch (e) {}
+      return { ...DEFAULT_SHORTCUTS };
+    })();
+
+    function formatKeyCombo(e) {
+      const parts = [];
+      if (e.ctrlKey || e.metaKey) parts.push('Ctrl');
+      if (e.altKey) parts.push('Alt');
+      if (e.shiftKey) parts.push('Shift');
+      const k = e.key;
+      if (['Control', 'Meta', 'Alt', 'Shift'].includes(k)) return null;
+      parts.push(k.length === 1 ? k.toUpperCase() : k);
+      return parts.join('+');
+    }
+
+    function openShortcutsModal() {
+      const tmPop = document.getElementById('themeMenuPopover');
+      if (tmPop) tmPop.classList.add('hidden');
+      renderShortcutsModal();
+      document.getElementById('shortcutsModal').classList.remove('hidden');
+    }
+    function closeShortcutsModal() {
+      document.getElementById('shortcutsModal').classList.add('hidden');
+    }
+    function resetShortcutsToDefault() {
+      userShortcuts = { ...DEFAULT_SHORTCUTS };
+      try { localStorage.setItem(STORAGE_KEY_SHORTCUTS, JSON.stringify(userShortcuts)); } catch (e) {}
+      renderShortcutsModal();
+      showToast('Atajos restaurados por defecto.', 'info');
+    }
+    function renderShortcutsModal() {
+      const list = document.getElementById('shortcutsList');
+      list.innerHTML = '';
+      Object.keys(SHORTCUT_LABELS).forEach(action => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 text-xs';
+        row.innerHTML = `<span class="font-medium text-zinc-800">${SHORTCUT_LABELS[action]}</span>`;
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.readOnly = true;
+        inp.value = userShortcuts[action] || '';
+        inp.className = 'w-36 text-center font-mono text-[11px] bg-zinc-100 border border-zinc-300 rounded-lg px-2 py-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-zinc-900';
+        inp.addEventListener('keydown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const combo = formatKeyCombo(e);
+          if (!combo) return;
+          userShortcuts[action] = combo;
+          inp.value = combo;
+          try { localStorage.setItem(STORAGE_KEY_SHORTCUTS, JSON.stringify(userShortcuts)); } catch (err) {}
+          showToast(`Atajo actualizado: ${SHORTCUT_LABELS[action]} → ${combo}`, 'success');
+        });
+        row.appendChild(inp);
+        list.appendChild(row);
+      });
+    }
     const STORAGE_KEY_SIDEBAR = 'latex_studio_sidebar_open_v4';
 
     const DEFAULT_TEMPLATES = [];
@@ -1750,16 +2011,27 @@
         if (document.body.classList.contains('preview-mode')) togglePreviewMode();
         return;
       }
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        e.preventDefault();
-        if (currentView === 'latex' && latexHasUnsavedChanges) applyLatexChangesToSheet();
-        else compileDocument(true);
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-        e.preventDefault();
-        persistDocument(true);
-        return;
+      const combo = formatKeyCombo(e);
+      if (combo) {
+        if (combo === userShortcuts.compile) {
+          e.preventDefault();
+          if (currentView === 'latex' && latexHasUnsavedChanges) applyLatexChangesToSheet();
+          else compileDocument(true);
+          return;
+        }
+        if (combo === userShortcuts.save) {
+          e.preventDefault();
+          persistDocument(true);
+          return;
+        }
+        const inModal = !document.getElementById('shortcutsModal').classList.contains('hidden');
+        if (!inModal) {
+          if (combo === userShortcuts.addParagraph) { e.preventDefault(); addBlock('paragraph'); return; }
+          if (combo === userShortcuts.addEquation) { e.preventDefault(); addBlock('equation'); return; }
+          if (combo === userShortcuts.addTable) { e.preventDefault(); addBlock('table'); return; }
+          if (combo === userShortcuts.addChart) { e.preventDefault(); addBlock('chart'); return; }
+          if (combo === userShortcuts.addHeader) { e.preventDefault(); addBlock('header'); return; }
+        }
       }
       const tag = (e.target?.tagName || '').toLowerCase();
       if (tag === 'textarea' || tag === 'input') return;
@@ -2024,6 +2296,7 @@
             key: f.key || slugify(f.label || 'campo').replace(/-/g, '_'),
             label: f.label || f.key || 'Campo',
             type: f.type || 'text',
+            visible: f.visible !== false,
             default: f.default || '',
             value: f.value !== undefined ? f.value : (f.default === 'today' ? new Date().toISOString().split('T')[0] : (f.default || ''))
           }))
@@ -2035,6 +2308,8 @@
         description: raw.description || '',
         filenamePattern: raw.filenamePattern || id,
         mode: raw.mode === 'chapter' ? 'chapter' : 'document',
+        stylePreset: raw.stylePreset || 'standard',
+        captionStyle: raw.captionStyle && typeof raw.captionStyle === 'object' ? { ...raw.captionStyle } : null,
         font: raw.font || null,
         latex: {
           documentClass: raw.latex?.documentClass || 'article',
@@ -2084,6 +2359,7 @@
         document.getElementById('tplName').value = c.name || '';
         document.getElementById('tplCategory').value = c.category || '';
         document.getElementById('tplMode').value = c.mode || 'document';
+        const sp = document.getElementById('tplStylePreset'); if (sp) sp.value = c.stylePreset || 'standard';
         document.getElementById('tplFilenamePattern').value = c.filenamePattern || '';
         document.getElementById('tplIdPreview').textContent = `Archivo repo: ${c.id}.tpl.json`;
         document.getElementById('tplDocClass').value = c.latex?.documentClass || 'article';
@@ -2115,9 +2391,14 @@
       const fields = docState.template?.fields || [];
       if (fields.length === 0) { container.innerHTML = '<div class="text-[10px] opacity-60 italic">Sin campos configurados.</div>'; return; }
       container.innerHTML = fields.map((f, idx) => `
-        <div class="bg-white rounded-xl p-2 space-y-1">
-          <div class="flex items-center gap-1">
+        <div class="bg-white rounded-xl p-2 space-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <input type="checkbox" ${f.visible !== false ? 'checked' : ''} title="Mostrar en encabezado" onchange="updateTemplateFieldMeta(${idx}, 'visible', this.checked)" class="rounded cursor-pointer" />
             <input type="text" value="${escapeHtml(f.label)}" oninput="updateTemplateFieldMeta(${idx}, 'label', this.value)" class="flex-1 text-[11px] font-semibold bg-transparent border-b border-zinc-200 focus:outline-none focus:border-black" />
+            <select onchange="updateTemplateFieldMeta(${idx}, 'type', this.value)" class="text-[10px] bg-zinc-100 rounded px-1 py-0.5 border border-zinc-200">
+              <option value="text" ${f.type !== 'date' ? 'selected' : ''}>Texto</option>
+              <option value="date" ${f.type === 'date' ? 'selected' : ''}>Fecha</option>
+            </select>
             <button onclick="removeTemplateDynamicField(${idx})" class="text-rose-600 text-[10px] px-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
           </div>
           <div class="flex items-center gap-1.5">
@@ -2147,6 +2428,7 @@
       if (!f) return;
       f[prop] = val;
       if (prop === 'label') f.key = slugify(val).replace(/-/g, '_') || `campo_${idx + 1}`;
+      if (prop === 'type') renderTemplateDynamicFields();
       compileDocument(false);
       persistDocument();
     }
@@ -2164,15 +2446,11 @@
         id: 'nueva-plantilla-' + Date.now().toString().slice(-4),
         name: 'Nueva Plantilla',
         category: 'General',
-        filenamePattern: '{curso}_{actividad}',
+        filenamePattern: 'documento',
         mode: 'document',
-        header: { enabled: true, layout: 'compact-grid' },
-        fields: [
-          { key: 'curso', label: 'Curso', type: 'text', default: '' },
-          { key: 'actividad', label: 'Actividad', type: 'text', default: '' },
-          { key: 'nombre', label: 'Nombre', type: 'text', default: '' },
-          { key: 'fecha', label: 'Fecha', type: 'date', default: 'today' }
-        ]
+        stylePreset: 'standard',
+        header: { enabled: false, layout: 'compact-grid' },
+        fields: []
       });
       templates.push(tpl);
       saveTemplatesToStorage();
@@ -2191,6 +2469,7 @@
       c.id = slugify(c.name) || c.id;
       c.category = document.getElementById('tplCategory').value;
       c.mode = document.getElementById('tplMode').value;
+      const sp = document.getElementById('tplStylePreset'); if (sp) c.stylePreset = sp.value;
       c.filenamePattern = document.getElementById('tplFilenamePattern').value;
       c.latex.documentClass = document.getElementById('tplDocClass').value || 'article';
       const mt = document.getElementById('tplMarginTop').value.trim() || '2.2cm';
@@ -2565,7 +2844,7 @@
       div.className = 'mb-5 pb-2.5 border-b-2 border-black text-[0.88rem] leading-snug text-black';
       const grid = document.createElement('div');
       grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1';
-      tpl.fields.forEach(f => {
+      tpl.fields.filter(f => f.visible !== false).forEach(f => {
         const item = document.createElement('div');
         item.innerHTML = `<b>${escapeHtml(f.label)}:</b> `;
         const span = document.createElement('span');
@@ -2585,6 +2864,90 @@
     window._refMetaMap = {};
     window._eqNumMap = {};
 
+
+    // Helpers de formato de numeración, título y nota (100% configurables desde JSON)
+    function getDefaultCaptionStyle(preset = 'standard') {
+      if (preset === 'apa7') {
+        return {
+          showTitle: true,
+          layout: 'stacked', // 'inline' | 'stacked'
+          numBold: true,
+          numItalic: false,
+          titleBold: false,
+          titleItalic: true,
+          noteLabel: 'Nota.',
+          noteBold: false,
+          noteItalic: true,
+          noteBodyBold: false,
+          noteBodyItalic: false
+        };
+      }
+      return {
+        showTitle: true,
+        layout: 'inline',
+        numBold: true,
+        numItalic: false,
+        titleBold: false,
+        titleItalic: true,
+        noteLabel: 'Nota.',
+        noteBold: false,
+        noteItalic: true,
+        noteBodyBold: false,
+        noteBodyItalic: false
+      };
+    }
+
+    function getEffectiveCaptionStyle(block) {
+      const preset = docState.template?.stylePreset || 'standard';
+      const base = getDefaultCaptionStyle(preset);
+      const tplCap = docState.template?.captionStyle || {};
+      const blkCap = block?.captionStyle || {};
+      return { ...base, ...tplCap, ...blkCap };
+    }
+
+    function buildCaptionFmtControls(block, onChange) {
+      const st = getEffectiveCaptionStyle(block);
+      const bar = document.createElement('div');
+      bar.className = 'caption-meta-controls';
+      bar.innerHTML = `
+        <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" data-cf="showTitle" ${st.showTitle ? 'checked' : ''} /> Título</label>
+        <select data-cf="layout" title="Disposición de numeración y título">
+          <option value="inline" ${st.layout === 'inline' ? 'selected' : ''}>1 línea</option>
+          <option value="stacked" ${st.layout === 'stacked' ? 'selected' : ''}>2 líneas</option>
+        </select>
+        <span class="opacity-60">Núm:</span>
+        <button type="button" data-cf="numBold" class="${st.numBold ? 'active-fmt' : ''}" title="Negrita en numeración"><b>B</b></button>
+        <button type="button" data-cf="numItalic" class="${st.numItalic ? 'active-fmt' : ''}" title="Cursiva en numeración"><i>I</i></button>
+        <span class="opacity-60">Tít:</span>
+        <button type="button" data-cf="titleBold" class="${st.titleBold ? 'active-fmt' : ''}" title="Negrita en título"><b>B</b></button>
+        <button type="button" data-cf="titleItalic" class="${st.titleItalic ? 'active-fmt' : ''}" title="Cursiva en título"><i>I</i></button>
+        <span class="opacity-60">Nota:</span>
+        <button type="button" data-cf="noteBold" class="${st.noteBold ? 'active-fmt' : ''}" title="Negrita en etiqueta Nota."><b>B</b></button>
+        <button type="button" data-cf="noteItalic" class="${st.noteItalic ? 'active-fmt' : ''}" title="Cursiva en etiqueta Nota."><i>I</i></button>
+      `;
+      const ensureObj = () => {
+        if (!block.captionStyle || typeof block.captionStyle !== 'object') {
+          block.captionStyle = { ...getEffectiveCaptionStyle(block) };
+        }
+      };
+      bar.querySelector('[data-cf="showTitle"]').addEventListener('change', e => { ensureObj(); block.captionStyle.showTitle = e.target.checked; onChange(); });
+      bar.querySelector('[data-cf="layout"]').addEventListener('change', e => { ensureObj(); block.captionStyle.layout = e.target.value; onChange(); });
+      ['numBold', 'numItalic', 'titleBold', 'titleItalic', 'noteBold', 'noteItalic'].forEach(key => {
+        bar.querySelector(`[data-cf="${key}"]`).addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          ensureObj();
+          block.captionStyle[key] = !st[key];
+          onChange();
+        });
+      });
+      return bar;
+    }
+
+    function applyTextStyleInline(el, bold, italic) {
+      el.style.fontWeight = bold ? '700' : '400';
+      el.style.fontStyle = italic ? 'italic' : 'normal';
+    }
+
     function getTableDisplayName() {
       const preamble = docState.template?.latex?.extraPreamble || '';
       const m = preamble.match(/\\renewcommand\{\\tablename\}\{([^}]+)\}/);
@@ -2602,6 +2965,7 @@
       const refMap = {};
       const refMetaMap = {};
       const eqNumMap = {};
+      const blockNumMap = {};
 
       (docState.blocks || []).forEach(b => {
         if (b.type === 'heading' && b.level === 1) {
@@ -2629,6 +2993,7 @@
         } else if (b.type === 'table') {
           tab += 1;
           const labelNum = tabBySec && sec > 0 ? `${sec}.${tab}` : `${tab}`;
+          blockNumMap[b.id] = { kind: 'table', typeLabel: tableName, num: labelNum };
           if (b.label && b.label.trim()) {
             const lbl = b.label.trim();
             refMap[lbl] = labelNum;
@@ -2645,6 +3010,7 @@
         } else if (b.type === 'image' || b.type === 'chart') {
           fig += 1;
           const labelNum = figBySec && sec > 0 ? `${sec}.${fig}` : `${fig}`;
+          blockNumMap[b.id] = { kind: 'figure', typeLabel: 'Figura', num: labelNum };
           if (b.label && b.label.trim()) {
             const lbl = b.label.trim();
             refMap[lbl] = labelNum;
@@ -2664,6 +3030,7 @@
       window._refMap = refMap;
       window._refMetaMap = refMetaMap;
       window._eqNumMap = eqNumMap;
+      window._blockNumMap = blockNumMap;
     }
 
     function formatSingleCitation(key) {
@@ -2769,7 +3136,7 @@
     }
 
     function getBlockLabel(b) {
-      return b.type === 'heading' ? `H${b.level}` : b.type === 'paragraph' ? 'Párrafo' : b.type === 'equation' ? 'Ecuación' : b.type === 'table' ? 'Tabla' : b.type === 'chart' ? 'Gráfico' : b.type === 'image' ? 'Imagen' : 'Salto';
+      return b.type === 'heading' ? `H${b.level}` : b.type === 'header' ? 'Encabezado' : b.type === 'paragraph' ? 'Párrafo' : b.type === 'equation' ? 'Ecuación' : b.type === 'table' ? 'Tabla' : b.type === 'chart' ? 'Gráfico' : b.type === 'image' ? 'Imagen' : 'Salto';
     }
 
     function createInsertBetweenZone(insertIndex) {
@@ -3030,7 +3397,31 @@
         rowInserters.className = 'table-row-inserters';
 
         const table = document.createElement('table');
-        table.className = 'doc-table';
+        const isApa7 = (docState.template?.stylePreset === 'apa7');
+        const tMeta = window._blockNumMap?.[block.id];
+        const tStyle = getEffectiveCaptionStyle(block);
+        if (tMeta) {
+          wrap.appendChild(buildCaptionFmtControls(block, () => { compileDocument(false); persistDocument(); }));
+          const capDiv = document.createElement('div');
+          capDiv.className = `auto-caption-wrap ${tStyle.layout === 'inline' ? 'inline-layout' : 'stacked-layout'}`;
+          const numEl = document.createElement('span');
+          numEl.className = 'auto-caption-num';
+          numEl.textContent = `${tMeta.typeLabel} ${tMeta.num}${tStyle.layout === 'inline' ? '.' : ''}`;
+          applyTextStyleInline(numEl, tStyle.numBold, tStyle.numItalic);
+          capDiv.appendChild(numEl);
+          if (tStyle.showTitle) {
+            const titleEl = document.createElement('span');
+            titleEl.className = 'auto-caption-title';
+            titleEl.contentEditable = 'true';
+            titleEl.setAttribute('data-placeholder', 'Título de la tabla...');
+            titleEl.innerText = block.title || '';
+            applyTextStyleInline(titleEl, tStyle.titleBold, tStyle.titleItalic);
+            titleEl.addEventListener('input', () => { block.title = titleEl.innerText; persistDocument(); });
+            capDiv.appendChild(titleEl);
+          }
+          wrap.appendChild(capDiv);
+        }
+        table.className = isApa7 ? 'doc-table apa7-table' : 'doc-table';
 
         function registerCellHandlers(cellEl, rIdx, cIdx, arrRef) {
           cellEl.addEventListener('click', (e) => {
@@ -3115,6 +3506,25 @@
         gridWrap.appendChild(rowInserters);
         gridWrap.appendChild(table);
         wrap.appendChild(gridWrap);
+        const noteDiv = document.createElement('div');
+        const hasNote = !!(block.note && block.note.trim());
+        noteDiv.className = `auto-note-wrap ${hasNote ? '' : 'is-empty-note'}`;
+        const nLbl = document.createElement('span');
+        nLbl.textContent = `${tStyle.noteLabel || 'Nota.'} `;
+        applyTextStyleInline(nLbl, tStyle.noteBold, tStyle.noteItalic);
+        noteDiv.appendChild(nLbl);
+        const noteSpan = document.createElement('span');
+        noteSpan.contentEditable = 'true';
+        noteSpan.setAttribute('data-placeholder', 'Nota opcional de la tabla...');
+        noteSpan.innerText = block.note || '';
+        applyTextStyleInline(noteSpan, tStyle.noteBodyBold, tStyle.noteBodyItalic);
+        noteSpan.addEventListener('input', () => {
+          block.note = noteSpan.innerText;
+          noteDiv.classList.toggle('is-empty-note', !(block.note && block.note.trim()));
+          persistDocument();
+        });
+        noteDiv.appendChild(noteSpan);
+        wrap.appendChild(noteDiv);
         wrapper.appendChild(wrap);
 
         // Posicionar botones "+" entre filas (izquierda) y columnas (arriba)
@@ -3300,6 +3710,26 @@
           }
         }
         updateChartSvgPreview();
+        const cMeta = window._blockNumMap?.[block.id];
+        if (cMeta && block.chartType !== 'latex') {
+          const cStyle = getEffectiveCaptionStyle(block);
+          box.appendChild(buildCaptionFmtControls(block, () => { compileDocument(false); persistDocument(); }));
+          const figCap = document.createElement('div');
+          figCap.className = `auto-caption-wrap ${cStyle.layout === 'inline' ? 'inline-layout' : 'stacked-layout'}`;
+          const numEl = document.createElement('span');
+          numEl.className = 'auto-caption-num';
+          numEl.textContent = `${cMeta.typeLabel} ${cMeta.num}${cStyle.layout === 'inline' ? '.' : ''}`;
+          applyTextStyleInline(numEl, cStyle.numBold, cStyle.numItalic);
+          figCap.appendChild(numEl);
+          if (cStyle.showTitle) {
+            const titleEl = document.createElement('span');
+            titleEl.className = 'auto-caption-title';
+            titleEl.textContent = block.title || '';
+            applyTextStyleInline(titleEl, cStyle.titleBold, cStyle.titleItalic);
+            figCap.appendChild(titleEl);
+          }
+          box.appendChild(figCap);
+        }
         box.appendChild(ctrls);
         box.appendChild(preview);
         wrapper.appendChild(box);
@@ -3335,6 +3765,71 @@
         bindKaTeXEditableCell(cap, () => block.caption || '', v => { block.caption = v; });
         fig.appendChild(cap);
         wrapper.appendChild(fig);
+      }
+
+      else if (block.type === 'header') {
+        const box = document.createElement('div');
+        box.className = 'space-y-2';
+        const ctrls = document.createElement('div');
+        ctrls.className = 'header-controls flex flex-wrap items-center gap-1.5 font-sans text-[10px] bg-zinc-50 border border-zinc-200 rounded-xl px-2 py-1';
+        ctrls.innerHTML = `
+          <select data-h="mode" class="border border-zinc-300 rounded px-1.5 py-0.5 bg-white font-semibold">
+            <option value="structured" ${(block.mode || 'structured') === 'structured' ? 'selected' : ''}>Modo botones (campos)</option>
+            <option value="free" ${block.mode === 'free' ? 'selected' : ''}>Modo libre (texto)</option>
+          </select>
+          ${(block.mode || 'structured') === 'structured' ? `
+            <select data-h="columns" class="border border-zinc-300 rounded px-1.5 py-0.5 bg-white">
+              <option value="1" ${Number(block.columns) === 1 ? 'selected' : ''}>1 columna</option>
+              <option value="2" ${Number(block.columns || 2) === 2 ? 'selected' : ''}>2 columnas</option>
+            </select>
+          ` : ''}
+          <select data-h="align" class="border border-zinc-300 rounded px-1.5 py-0.5 bg-white">
+            <option value="left" ${(block.align || 'left') === 'left' ? 'selected' : ''}>Izquierda</option>
+            <option value="center" ${block.align === 'center' ? 'selected' : ''}>Centrado</option>
+            <option value="right" ${block.align === 'right' ? 'selected' : ''}>Derecha</option>
+          </select>
+          <select data-h="border" class="border border-zinc-300 rounded px-1.5 py-0.5 bg-white">
+            <option value="thick" ${(block.border || 'thick') === 'thick' ? 'selected' : ''}>Línea gruesa</option>
+            <option value="thin" ${block.border === 'thin' ? 'selected' : ''}>Línea fina</option>
+            <option value="none" ${block.border === 'none' ? 'selected' : ''}>Sin línea</option>
+          </select>
+        `;
+        ctrls.querySelector('[data-h="mode"]').addEventListener('change', e => { block.mode = e.target.value; compileDocument(false); persistDocument(); });
+        const colSel = ctrls.querySelector('[data-h="columns"]');
+        if (colSel) colSel.addEventListener('change', e => { block.columns = parseInt(e.target.value, 10); compileDocument(false); persistDocument(); });
+        ctrls.querySelector('[data-h="align"]').addEventListener('change', e => { block.align = e.target.value; compileDocument(false); persistDocument(); });
+        ctrls.querySelector('[data-h="border"]').addEventListener('change', e => { block.border = e.target.value; compileDocument(false); persistDocument(); });
+        box.appendChild(ctrls);
+
+        const contentBox = document.createElement('div');
+        contentBox.className = `header-block-box border-${block.border || 'thick'}`;
+        contentBox.style.textAlign = block.align || 'left';
+
+        if (block.mode === 'free') {
+          const freeEd = document.createElement('div');
+          freeEd.className = 'header-free-editor';
+          freeEd.contentEditable = 'true';
+          freeEd.innerHTML = block.freeHtml || '';
+          freeEd.addEventListener('input', () => { block.freeHtml = freeEd.innerHTML; persistDocument(); });
+          freeEd.addEventListener('blur', () => { block.freeHtml = freeEd.innerHTML; renderKaTeXInElement(freeEd); persistDocument(); });
+          contentBox.appendChild(freeEd);
+        } else {
+          const visibleFields = (docState.template?.fields || []).filter(f => f.visible !== false);
+          if (visibleFields.length === 0) {
+            contentBox.innerHTML = '<div class="text-xs italic text-zinc-500">Agrega campos visibles en la pestaña <b>Plant.</b> o cambia a <b>Modo libre</b>.</div>';
+          } else {
+            const grid = document.createElement('div');
+            grid.className = Number(block.columns || 2) === 1 ? 'grid grid-cols-1 gap-y-1 text-[0.9rem]' : 'grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-[0.9rem]';
+            visibleFields.forEach(f => {
+              const item = document.createElement('div');
+              item.innerHTML = `<b>${escapeHtml(f.label)}:</b> ${escapeHtml(f.value || '')}`;
+              grid.appendChild(item);
+            });
+            contentBox.appendChild(grid);
+          }
+        }
+        box.appendChild(contentBox);
+        wrapper.appendChild(box);
       }
 
       else if (block.type === 'pagebreak') {
@@ -3397,8 +3892,11 @@
       let current = createNewPageElement(pageNumber);
       wrapper.appendChild(current.page);
 
-      const headerEl = buildCompactHeaderElement();
-      if (headerEl) current.content.appendChild(headerEl);
+      const hasHeaderBlock = docState.blocks.some(b => b.type === 'header');
+      if (!hasHeaderBlock) {
+        const headerEl = buildCompactHeaderElement();
+        if (headerEl) current.content.appendChild(headerEl);
+      }
       current.content.appendChild(createInsertBetweenZone(0));
 
       docState.blocks.forEach((block, index) => {
@@ -3462,6 +3960,13 @@
         b.label = extra.label || 'fig:grafico';
         b.data = extra.data || [{ label: '1', y: 2.1 }, { label: '2', y: 3.9 }, { label: '3', y: 6.2 }, { label: '4', y: 8.1 }];
         b.customLatex = extra.customLatex || '\\begin{figure}[H]\n  \\centering\n  \\begin{tikzpicture}\n    \\begin{axis}[xlabel=$x$, ylabel=$y$]\n      \\addplot coordinates {(0,0) (1,2) (2,4)};\n    \\end{axis}\n  \\end{tikzpicture}\n\\end{figure}';
+      }
+      else if (type === 'header') {
+        b.mode = extra.mode || 'structured';
+        b.columns = extra.columns || 2;
+        b.align = extra.align || 'left';
+        b.border = extra.border || 'thick';
+        b.freeHtml = extra.freeHtml || '<b>Título del trabajo</b><br>Nombre del estudiante';
       }
       else if (type === 'image') { b.src = extra.src || ''; b.filename = extra.filename || getNextImageFilename('png'); b.caption = extra.caption || ''; b.width = extra.width || '0.75'; b.label = extra.label || ''; }
       return b;
@@ -3619,6 +4124,7 @@
       const hasRefs = docState.references.length > 0;
       const hasCharts = docState.blocks.some(b => b.type === 'chart');
       const hasMultirow = docState.blocks.some(b => b.type === 'table' && b.rows.some(r => r.some(c => c && typeof c === 'object' && (parseInt(c.rowspan, 10) || 1) > 1)));
+      const isApa7 = tpl?.stylePreset === 'apa7';
       const m = tpl?.latex?.margins;
       const geoOpts = (typeof m === 'object' && m)
         ? `top=${m.top || '2.2cm'},bottom=${m.bottom || '2.2cm'},left=${m.left || '2.2cm'},right=${m.right || '2.2cm'}`
@@ -3633,6 +4139,7 @@
         (tpl?.latex?.packages || ['amsmath,amssymb', 'graphicx', 'float']).forEach(p => { tex += `\\usepackage{${p}}\n`; });
         if (hasCharts) tex += `\\usepackage{pgfplots}\n\\usepackage{tikz}\n\\pgfplotsset{compat=1.18}\n`;
         if (hasMultirow) tex += `\\usepackage{multirow}\n`;
+        if (isApa7) tex += `\\usepackage{booktabs}\n`;
         if (hasRefs) tex += `\\usepackage{${bibStyle}}\n`;
         if (docState.font?.name) tex += `% Tipografía visual en LaTeX Studio: ${docState.font.name}\n`;
         if (tpl?.latex?.extraPreamble) tex += `${tpl.latex.extraPreamble}\n`;
