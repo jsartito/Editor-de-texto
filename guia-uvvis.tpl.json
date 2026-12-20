@@ -59,8 +59,8 @@
       "key": "actividad",
       "label": "Actividad",
       "type": "text",
-      "default": "Manual Completo v8",
-      "value": "Manual Completo v8"
+      "default": "Manual Completo",
+      "value": "Manual Completo"
     },
     {
       "key": "nombre",
@@ -94,7 +94,7 @@
     {
       "id": "s1_t_title",
       "type": "paragraph",
-      "html": "<b>Cuadro 1.1.</b> <i>Resumen rápido de qué archivo se carga en cada pestaña de LaTeX Studio v8.</i>"
+      "html": "<b>Cuadro 1.1.</b> <i>Resumen rápido de qué archivo se carga en cada pestaña de LaTeX Studio.</i>"
     },
     {
       "id": "s1_tab",
