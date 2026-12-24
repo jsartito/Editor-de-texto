@@ -1,7 +1,20 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-mode="dark" data-palette="monocromo" data-motion="on">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('tz_theme_v1');
+        if (!raw) return;
+        var s = JSON.parse(raw);
+        var r = document.documentElement;
+        if (s.mode === 'light' || s.mode === 'dark') r.setAttribute('data-mode', s.mode);
+        if (s.palette) r.setAttribute('data-palette', s.palette);
+        if (s.motion === 'on' || s.motion === 'off') r.setAttribute('data-motion', s.motion);
+      } catch (e) {}
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LaTeX Studio — Editor Interactivo</title>
 
@@ -101,10 +114,10 @@
   <!-- Iconos Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 
-  <!-- Fuente Inter para la interfaz -->
+  <!-- Fuentes Plus Jakarta Sans (títulos) e Inter (interfaz) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Contenedor dinámico para fuentes de Google Fonts seleccionadas -->
   <link id="dynamicGoogleFontLink" rel="stylesheet" href="" />
@@ -122,17 +135,16 @@
 
   <style>
     /* =====================================================================
-       VARIABLES GLOBALES DE DISEÑO Y HOJA
+       VARIABLES GLOBALES DE DISEÑO (ESTETICA-TECNOZEN) Y HOJA
        ===================================================================== */
     :root {
-      --workspace-bg: #dce3ec;
-      --workspace-grad: linear-gradient(135deg, #f4f5f7 0%, #e5e8ed 50%, #d8dde4 100%);
-      --panel-bg: rgba(255, 255, 255, 0.92);
-      --panel-inner: #f1f5f9;
-      --panel-text: #18181b;
-      --panel-muted: #64748b;
-      --accent-color: #18181b;
-      --accent-contrast: #ffffff;
+      /* Radios variados (contrato tecnozen) */
+      --r-panel: 24px;
+      --r-card: 16px;
+      --r-input: 12px;
+      --r-pill: 999px;
+
+      /* Variables dinámicas de la hoja (intactas) */
       --paper-font: 'Georgia', 'Times New Roman', serif;
       --paper-line-height: 1.6;
       --page-width: 8.5in;
@@ -142,36 +154,392 @@
       --page-pad-left: 2.2cm;
       --page-pad-right: 2.2cm;
       --paper-zoom: 1;
+
+      /* Base por defecto: modo oscuro */
+      --tz-bg: #08090e;
+      --tz-surface: rgba(16, 18, 27, 0.72);
+      --tz-surface-2: rgba(255, 255, 255, 0.055);
+      --tz-surface-hover: rgba(255, 255, 255, 0.11);
+      --tz-surface-solid: #121520;
+      --tz-input-bg: rgba(8, 10, 16, 0.68);
+      --tz-border: rgba(255, 255, 255, 0.12);
+      --tz-border-strong: rgba(255, 255, 255, 0.24);
+      --tz-text: #f4f6fb;
+      --tz-muted: #b2bac9;
+      --tz-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+      --tz-orb-opacity: 0.42;
+
+      /* Paleta activa por defecto: monocromo */
+      --tz-accent: #f4f4f5;
+      --tz-accent-hover: #ffffff;
+      --tz-accent-contrast: #09090b;
+      --tz-orb-1: rgba(212, 212, 216, 0.24);
+      --tz-orb-2: rgba(161, 161, 170, 0.18);
+      --tz-orb-3: rgba(113, 113, 122, 0.2);
+
+      /* Compatibilidad con variables heredadas */
+      --panel-bg: var(--tz-surface);
+      --panel-inner: var(--tz-surface-2);
+      --panel-text: var(--tz-text);
+      --panel-muted: var(--tz-muted);
+      --accent-color: var(--tz-accent);
+      --accent-contrast: var(--tz-accent-contrast);
+    }
+
+    @media (min-width: 901px) {
+      :root { --r-panel: 28px; }
+    }
+
+    /* MODO CLARO BASE */
+    html[data-mode="light"] {
+      --tz-bg: #f2f4f8;
+      --tz-surface: rgba(255, 255, 255, 0.78);
+      --tz-surface-2: rgba(15, 23, 42, 0.05);
+      --tz-surface-hover: rgba(15, 23, 42, 0.095);
+      --tz-surface-solid: #ffffff;
+      --tz-input-bg: rgba(255, 255, 255, 0.92);
+      --tz-border: rgba(15, 23, 42, 0.11);
+      --tz-border-strong: rgba(15, 23, 42, 0.22);
+      --tz-text: #10131a;
+      --tz-muted: #475063;
+      --tz-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --tz-orb-opacity: 0.5;
+    }
+
+    /* =====================================================================
+       10 PALETAS — MODO OSCURO
+       ===================================================================== */
+    html[data-mode="dark"][data-palette="rojo"] {
+      --tz-accent: #f87171; --tz-accent-hover: #fca5a5; --tz-accent-contrast: #180404;
+      --tz-orb-1: rgba(239, 68, 68, 0.5); --tz-orb-2: rgba(244, 63, 94, 0.36); --tz-orb-3: rgba(185, 28, 28, 0.38);
+    }
+    html[data-mode="dark"][data-palette="naranja"] {
+      --tz-accent: #fb923c; --tz-accent-hover: #fdba74; --tz-accent-contrast: #1a0a02;
+      --tz-orb-1: rgba(249, 115, 22, 0.5); --tz-orb-2: rgba(245, 158, 11, 0.36); --tz-orb-3: rgba(234, 88, 12, 0.36);
+    }
+    html[data-mode="dark"][data-palette="amarillo"] {
+      --tz-accent: #facc15; --tz-accent-hover: #fde047; --tz-accent-contrast: #141002;
+      --tz-orb-1: rgba(234, 179, 8, 0.44); --tz-orb-2: rgba(250, 204, 21, 0.3); --tz-orb-3: rgba(202, 138, 4, 0.34);
+    }
+    html[data-mode="dark"][data-palette="verde"] {
+      --tz-accent: #4ade80; --tz-accent-hover: #86efac; --tz-accent-contrast: #03170a;
+      --tz-orb-1: rgba(34, 197, 94, 0.46); --tz-orb-2: rgba(16, 185, 129, 0.36); --tz-orb-3: rgba(21, 128, 61, 0.36);
+    }
+    html[data-mode="dark"][data-palette="cian"] {
+      --tz-accent: #22d3ee; --tz-accent-hover: #67e8f9; --tz-accent-contrast: #021418;
+      --tz-orb-1: rgba(6, 182, 212, 0.48); --tz-orb-2: rgba(56, 189, 248, 0.36); --tz-orb-3: rgba(14, 116, 144, 0.38);
+    }
+    html[data-mode="dark"][data-palette="azul"] {
+      --tz-accent: #60a5fa; --tz-accent-hover: #93c5fd; --tz-accent-contrast: #041022;
+      --tz-orb-1: rgba(59, 130, 246, 0.52); --tz-orb-2: rgba(37, 99, 235, 0.38); --tz-orb-3: rgba(96, 165, 250, 0.34);
+    }
+    html[data-mode="dark"][data-palette="violeta"] {
+      --tz-accent: #a78bfa; --tz-accent-hover: #c4b5fd; --tz-accent-contrast: #0f0721;
+      --tz-orb-1: rgba(139, 92, 246, 0.52); --tz-orb-2: rgba(192, 132, 252, 0.38); --tz-orb-3: rgba(99, 102, 241, 0.36);
+    }
+    html[data-mode="dark"][data-palette="rosa"] {
+      --tz-accent: #f472b6; --tz-accent-hover: #f9a8d4; --tz-accent-contrast: #1b0410;
+      --tz-orb-1: rgba(236, 72, 153, 0.5); --tz-orb-2: rgba(244, 114, 182, 0.36); --tz-orb-3: rgba(190, 24, 93, 0.36);
+    }
+    html[data-mode="dark"][data-palette="dorado"] {
+      --tz-accent: #e5b94c; --tz-accent-hover: #f0cc6e; --tz-accent-contrast: #161002;
+      --tz-orb-1: rgba(212, 166, 58, 0.46); --tz-orb-2: rgba(180, 130, 40, 0.36); --tz-orb-3: rgba(234, 197, 104, 0.28);
+    }
+    html[data-mode="dark"][data-palette="monocromo"] {
+      --tz-accent: #f4f4f5; --tz-accent-hover: #ffffff; --tz-accent-contrast: #09090b;
+      --tz-orb-1: rgba(212, 212, 216, 0.24); --tz-orb-2: rgba(161, 161, 170, 0.18); --tz-orb-3: rgba(113, 113, 122, 0.2);
+    }
+
+    /* =====================================================================
+       10 PALETAS — MODO CLARO
+       ===================================================================== */
+    html[data-mode="light"][data-palette="rojo"] {
+      --tz-bg: #faf4f4; --tz-accent: #b91c1c; --tz-accent-hover: #991b1b; --tz-accent-contrast: #ffffff;
+      --tz-orb-1: rgba(252, 165, 165, 0.62); --tz-orb-2: rgba(253, 164, 175, 0.5); --tz-orb-3: rgba(254, 202, 202, 0.58);
+    }
+    html[data-mode="light"][data-palette="naranja"] {
+      --tz-bg: #fbf6f2; --tz-accent: #c2410c; --tz-accent-hover: #9a3412; --tz-accent-contrast: #ffffff;
+      --tz-orb-1: rgba(253, 186, 116, 0.62); --tz-orb-2: rgba(252, 211, 77, 0.44); --tz-orb-3: rgba(254, 215, 170, 0.58);
+    }
+    html[data-mode="light"][data-palette="amarillo"] {
+      --tz-bg: #faf9f0; --tz-accent: #854d0e; --tz-accent-hover: #713f12; --tz-accent-contrast: #ffffff;
+      --tz-orb-1: rgba(253, 224, 71, 0.55); --tz-orb-2: rgba(254, 240, 138, 0.58); --tz-orb-3: rgba(252, 211, 77, 0.44);
+    }
+    html[data-mode="light"][data-palette="verde"] {
+      --tz-bg: #f2f9f5; --tz-accent: #15803d; --tz-accent-hover: #166534; --tz-accent-contrast: #ffffff;
+      --tz-orb-1: rgba(134, 239, 172, 0.58); --tz-orb-2: rgba(110, 231, 183, 0.48); --tz-orb-3: rgba(187, 247, 208, 0.58);
+    }
+    html[data-mode="light"][data-palette="cian"] {
+      --tz-bg: #f1f9fb; --tz-accent: #0e7490; --tz-accent-hover: #155e75; --tz-accent-contrast: #ffffff;
+      --tz-orb-1: rgba(103, 232, 249, 0.58); --tz-orb-2: rgba(125, 211, 252, 0.48); --tz-orb-3: rgba(165, 243, 252, 0.58);
+    }
+    html[data-mode="light"][data-palette="azul"] {
+      --tz-bg: #f2f6fc; --tz-accent: #1d4ed8; --tz-accent-hover: #1e40af; --tz-accent-contrast: #ffffff;
+      --tz-orb-1: rgba(147, 197, 253, 0.62); --tz-orb-2: rgba(165, 180, 252, 0.48); --tz-orb-3: rgba(191, 219, 254, 0.6);
+    }
+    html[data-mode="light"][data-palette="violeta"] {
+      --tz-bg: #f6f3fb; --tz-accent: #6d28d9; --tz-accent-hover: #5b21b6; --tz-accent-contrast: #ffffff;
+      --tz-orb-1: rgba(196, 181, 253, 0.62); --tz-orb-2: rgba(216, 180, 254, 0.5); --tz-orb-3: rgba(199, 210, 254, 0.55);
+    }
+    html[data-mode="light"][data-palette="rosa"] {
+      --tz-bg: #fbf2f7; --tz-accent: #be185d; --tz-accent-hover: #9d174d; --tz-accent-contrast: #ffffff;
+      --tz-orb-1: rgba(249, 168, 212, 0.6); --tz-orb-2: rgba(251, 207, 232, 0.58); --tz-orb-3: rgba(253, 164, 175, 0.45);
+    }
+    html[data-mode="light"][data-palette="dorado"] {
+      --tz-bg: #faf7f0; --tz-accent: #7c5812; --tz-accent-hover: #63450d; --tz-accent-contrast: #ffffff;
+      --tz-orb-1: rgba(234, 197, 104, 0.54); --tz-orb-2: rgba(245, 222, 163, 0.56); --tz-orb-3: rgba(217, 177, 88, 0.4);
+    }
+    html[data-mode="light"][data-palette="monocromo"] {
+      --tz-bg: #f4f4f6; --tz-accent: #18181b; --tz-accent-hover: #27272a; --tz-accent-contrast: #ffffff;
+      --tz-orb-1: rgba(212, 212, 216, 0.65); --tz-orb-2: rgba(228, 228, 231, 0.6); --tz-orb-3: rgba(161, 161, 170, 0.42);
     }
 
     * { box-sizing: border-box; }
 
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: var(--workspace-grad, var(--workspace-bg));
-      background-attachment: fixed;
-      color: #09090b;
-      margin: 0;
-      overflow: hidden;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      background-color: var(--tz-bg);
+      color: var(--tz-text);
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, h4, .tz-heading, #refFormTitle {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+
+    /* Proteger la tipografía configurable dentro de las hojas */
+    .page :is(.doc-h1, .doc-h2, .doc-h3, .doc-paragraph, .page-footer-number, .eq-number-label, .header-block-box, .toc-entries-container) {
+      font-family: var(--paper-font);
     }
 
     /* =====================================================================
-       PANELES FLOTANTES REDONDEADOS (SIN BORDES RÍGIDOS)
+       FONDO DE ORBES MÓVILES Y TITILANTES (CSS PURO, SIN BLOQUEAR CLICS)
+       ===================================================================== */
+    .tz-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .tz-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+      will-change: transform, opacity;
+      opacity: var(--tz-orb-opacity);
+      transition: background 0.45s ease;
+    }
+
+    .tz-orb-1 {
+      width: clamp(320px, 60vw, 900px);
+      height: clamp(320px, 60vw, 900px);
+      top: -18%;
+      left: -12%;
+      background: radial-gradient(circle, var(--tz-orb-1) 0%, transparent 68%);
+      animation: tzFloat1 22s ease-in-out infinite;
+    }
+
+    .tz-orb-2 {
+      width: clamp(300px, 55vw, 820px);
+      height: clamp(300px, 55vw, 820px);
+      bottom: -20%;
+      right: -10%;
+      background: radial-gradient(circle, var(--tz-orb-2) 0%, transparent 68%);
+      animation: tzFloat2 27s ease-in-out infinite;
+    }
+
+    .tz-orb-3 {
+      width: clamp(280px, 50vw, 760px);
+      height: clamp(280px, 50vw, 760px);
+      top: 28%;
+      left: 34%;
+      background: radial-gradient(circle, var(--tz-orb-3) 0%, transparent 70%);
+      animation: tzFloat3 31s ease-in-out infinite;
+    }
+
+    @keyframes tzFloat1 {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: calc(var(--tz-orb-opacity) * 0.85); }
+      50% { transform: translate3d(6vw, 5vh, 0) scale(1.1); opacity: var(--tz-orb-opacity); }
+    }
+    @keyframes tzFloat2 {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: var(--tz-orb-opacity); }
+      50% { transform: translate3d(-6vw, -6vh, 0) scale(1.12); opacity: calc(var(--tz-orb-opacity) * 0.72); }
+    }
+    @keyframes tzFloat3 {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(0.96); opacity: calc(var(--tz-orb-opacity) * 0.65); }
+      50% { transform: translate3d(-4vw, 5vh, 0) scale(1.08); opacity: calc(var(--tz-orb-opacity) * 0.95); }
+    }
+
+    html[data-motion="off"] .tz-orb {
+      animation-play-state: paused !important;
+      opacity: calc(var(--tz-orb-opacity) * 0.75) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tz-orb { animation: none !important; opacity: calc(var(--tz-orb-opacity) * 0.7) !important; }
+    }
+
+    /* =====================================================================
+       BARRA SUPERIOR PEGADA A TOP: 0 (SIN LOGO NI NOMBRE)
+       ===================================================================== */
+    .tz-topbar {
+      position: sticky;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 30;
+      background-color: var(--tz-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--tz-border);
+      padding: 8px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tz-topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tz-topbar-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: var(--r-pill);
+      background: var(--tz-surface-2);
+      border: 1px solid var(--tz-border);
+    }
+
+    .tz-btn-mode,
+    .tz-btn-motion {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--r-pill);
+      border: none;
+      background: transparent;
+      color: var(--tz-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .tz-btn-mode:hover,
+    .tz-btn-motion:hover { background: var(--tz-surface-hover); }
+    html[data-motion="off"] .tz-btn-motion { color: var(--tz-muted); }
+
+    .tz-palette-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 6px;
+    }
+
+    .tz-swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: var(--r-pill);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    html[data-mode="light"] .tz-swatch { border-color: rgba(15, 23, 42, 0.2); }
+    .tz-swatch:hover { transform: scale(1.18); }
+    .tz-swatch[aria-pressed="true"] {
+      transform: scale(1.15);
+      box-shadow: 0 0 0 2px var(--tz-surface-solid), 0 0 0 3.5px var(--tz-accent);
+    }
+
+    /* =====================================================================
+       LAYOUT SPLIT (.tz-shell) ADAPTABLE A PC Y TELÉFONO
+       ===================================================================== */
+    .tz-shell {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      gap: 14px;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .tz-sidebar {
+      width: 320px;
+      max-width: 90vw;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .tz-main {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    @media (max-width: 900px) {
+      .tz-topbar { padding: 8px 10px; }
+      .tz-shell { padding: 10px; gap: 0; }
+      .tz-sidebar {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        bottom: 10px;
+        width: min(340px, calc(100vw - 20px));
+        z-index: 35;
+      }
+      .tz-palette-picker {
+        max-width: 132px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .tz-palette-picker::-webkit-scrollbar { display: none; }
+      #docStatsPill { display: none; }
+    }
+
+    /* =====================================================================
+       SUPERFICIES CRISTALINAS Y CONTROLES
        ===================================================================== */
     .floating-shell {
-      background-color: var(--panel-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: 20px;
-      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
-      border: none;
+      background-color: var(--tz-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: var(--r-panel);
+      border: 1px solid var(--tz-border);
+      box-shadow: var(--tz-shadow);
     }
 
     .floating-pill {
-      background-color: var(--panel-inner);
-      border-radius: 14px;
-      border: none;
+      background-color: var(--tz-surface-2);
+      border-radius: var(--r-card);
+      border: 1px solid var(--tz-border);
     }
 
     .icon-pill-btn {
@@ -179,12 +547,12 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      height: 36px;
-      min-width: 36px;
-      padding: 0 10px;
-      border-radius: 12px;
+      height: 34px;
+      min-width: 34px;
+      padding: 0 11px;
+      border-radius: var(--r-pill);
       background-color: transparent;
-      color: var(--panel-text);
+      color: var(--tz-text);
       font-size: 0.76rem;
       font-weight: 500;
       transition: background-color 0.15s ease, color 0.15s ease;
@@ -192,8 +560,8 @@
       white-space: nowrap;
       border: none;
     }
-    .icon-pill-btn:hover { background-color: rgba(15, 23, 42, 0.08); }
-    .icon-pill-btn.active { background-color: #18181b; color: #ffffff; }
+    .icon-pill-btn:hover { background-color: var(--tz-surface-hover); }
+    .icon-pill-btn.active { background-color: var(--tz-accent); color: var(--tz-accent-contrast); }
 
     .ribbon-btn {
       display: inline-flex;
@@ -201,19 +569,19 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      padding: 6px 9px;
-      border-radius: 12px;
+      padding: 5px 9px;
+      border-radius: var(--r-input);
       font-size: 0.67rem;
       font-weight: 500;
-      color: var(--panel-text);
+      color: var(--tz-text);
       transition: background-color 0.15s ease, color 0.15s ease;
       cursor: pointer;
       white-space: nowrap;
       border: none;
       background: transparent;
     }
-    .ribbon-btn:hover { background-color: rgba(15, 23, 42, 0.08); }
-    .ribbon-btn.active { background-color: #18181b; color: #ffffff; }
+    .ribbon-btn:hover { background-color: var(--tz-surface-hover); }
+    .ribbon-btn.active { background-color: var(--tz-accent); color: var(--tz-accent-contrast); }
 
     .ribbon-btn-sm {
       display: inline-flex;
@@ -221,60 +589,65 @@
       justify-content: center;
       width: 28px;
       height: 28px;
-      border-radius: 10px;
+      border-radius: var(--r-input);
       font-size: 0.8rem;
-      color: var(--panel-text);
+      color: var(--tz-text);
       transition: background-color 0.15s ease;
       cursor: pointer;
       border: none;
       background: transparent;
     }
-    .ribbon-btn-sm:hover { background-color: rgba(15, 23, 42, 0.08); }
+    .ribbon-btn-sm:hover { background-color: var(--tz-surface-hover); }
 
     .sidebar-tab {
       border: none;
-      border-radius: 10px;
+      border-radius: var(--r-input);
       padding: 7px 6px;
       font-size: 0.68rem;
       font-weight: 600;
-      color: var(--panel-muted);
+      color: var(--tz-muted);
       background: transparent;
       cursor: pointer;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
-    .sidebar-tab:hover { color: var(--panel-text); background: rgba(15, 23, 42, 0.06); }
-    .sidebar-tab.active-tab { background: #18181b; color: #ffffff; }
+    .sidebar-tab:hover { color: var(--tz-text); background: var(--tz-surface-hover); }
+    .sidebar-tab.active-tab { background: var(--tz-accent); color: var(--tz-accent-contrast); }
 
     .soft-card {
-      background-color: var(--panel-inner);
-      border-radius: 14px;
+      background-color: var(--tz-surface-2);
+      border-radius: var(--r-card);
       padding: 12px;
-      border: none;
+      border: 1px solid var(--tz-border);
     }
 
     .soft-input {
       width: 100%;
-      border-radius: 10px;
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      background-color: #ffffff;
-      color: #09090b;
+      border-radius: var(--r-input);
+      border: 1px solid var(--tz-border);
+      background-color: var(--tz-input-bg);
+      color: var(--tz-text);
       padding: 6px 10px;
       font-size: 0.74rem;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .soft-input:focus {
       outline: none;
-      border-color: #18181b;
-      box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.12);
+      border-color: var(--tz-accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--tz-accent) 28%, transparent);
     }
+
+    .tz-btn-primary {
+      background-color: var(--tz-accent) !important;
+      color: var(--tz-accent-contrast) !important;
+      border-radius: var(--r-pill);
+    }
+    .tz-btn-primary:hover { background-color: var(--tz-accent-hover) !important; }
 
     /* =====================================================================
        HOJAS TAMAÑO CARTA (SIEMPRE BLANCO Y NEGRO ESTRICTO)
        ===================================================================== */
     #pagesZoomContainer {
-      transform: scale(var(--paper-zoom));
-      transform-origin: top center;
-      transition: transform 0.15s ease;
+      zoom: var(--paper-zoom);
       width: 100%;
       display: flex;
       flex-direction: column;
@@ -460,13 +833,8 @@
       border-radius: 3px;
     }
     .chart-toggle-pill {
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-    .doc-block:hover .chart-toggle-pill,
-    .doc-block:focus-within .chart-toggle-pill,
-    .chart-toggle-pill.is-open {
       opacity: 1;
+      transition: opacity 0.15s ease;
     }
     body.preview-mode .chart-toggle-pill {
       display: none !important;
@@ -501,6 +869,10 @@
       box-shadow: none !important;
       background: transparent !important;
       padding: 2px 0 !important;
+    }
+    body.preview-mode math-field::part(virtual-keyboard-toggle),
+    body.preview-mode math-field::part(menu-toggle) {
+      display: none !important;
     }
 
     /* Botón flotante del ojo */
@@ -653,7 +1025,47 @@
       }
     }
 
-    /* Tablas en la hoja (blanco y negro estricto) */
+    /* Corrección visual definitiva (gana sobre html[data-mode="dark"]) dentro de .page */
+    html .page .table-controls button,
+    html .page .table-controls select,
+    html .page .chart-toggle-pill button {
+      background-color: #f4f4f5 !important;
+      color: #18181b !important;
+      border: 1px solid #d4d4d8 !important;
+    }
+    html .page .table-controls button:hover,
+    html .page .table-controls select:hover,
+    html .page .chart-toggle-pill button:hover {
+      background-color: #e4e4e7 !important;
+      color: #09090b !important;
+    }
+    html .page .table-controls button.bg-zinc-900 {
+      background-color: #18181b !important;
+      color: #ffffff !important;
+      border-color: #18181b !important;
+    }
+    html .page .table-controls button.bg-blue-50 {
+      background-color: #eff6ff !important;
+      color: #1e40af !important;
+      border-color: #bfdbfe !important;
+    }
+    html .page .table-controls select[data-role="global-table-style"] {
+      background-color: #ffffff !important;
+      color: #18181b !important;
+    }
+    html .page .block-meta-controls input,
+    html .page .chart-controls input,
+    html .page .chart-controls select {
+      color: #18181b !important;
+      background-color: #ffffff !important;
+      border: 1px solid #d4d4d8 !important;
+    }
+    html .page .chart-controls button[data-role="paste-data"] {
+      background-color: #18181b !important;
+      color: #ffffff !important;
+    }
+
+    /* Tablas en la hoja (5 estilos académicos/clásicos) */
     .doc-table {
       width: 100%;
       border-collapse: collapse;
@@ -669,6 +1081,148 @@
       background-color: #ffffff;
     }
     .doc-table th { background-color: #f4f4f5; font-weight: 700; text-align: left; }
+
+    /* Estilo 1: APA 7 (sin bordes verticales) */
+    .doc-table.style-apa7,
+    .doc-table.apa7-table {
+      border-top: 1.5px solid #000000;
+      border-bottom: 1.5px solid #000000;
+      border-left: none;
+      border-right: none;
+    }
+    .doc-table.style-apa7 th, .doc-table.style-apa7 td,
+    .doc-table.apa7-table th, .doc-table.apa7-table td {
+      border: none !important;
+      background-color: #ffffff !important;
+    }
+    .doc-table.style-apa7 thead th,
+    .doc-table.apa7-table thead th {
+      border-bottom: 1px solid #000000 !important;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    /* Estilo 2: Booktabs (LaTeX clásico editorial) */
+    .doc-table.style-booktabs {
+      border-top: 2px solid #000000;
+      border-bottom: 2px solid #000000;
+      border-left: none;
+      border-right: none;
+    }
+    .doc-table.style-booktabs th,
+    .doc-table.style-booktabs td {
+      border: none !important;
+      background-color: #ffffff !important;
+      padding: 7px 12px;
+    }
+    .doc-table.style-booktabs thead th {
+      border-bottom: 1.25px solid #000000 !important;
+      font-weight: 700;
+    }
+
+    /* Estilo 3: IEEE (científica compacta con líneas horizontales finas) */
+    .doc-table.style-ieee {
+      border-top: 1.5px solid #000000;
+      border-bottom: 1.5px solid #000000;
+      border-left: none;
+      border-right: none;
+      font-size: 0.9rem;
+    }
+    .doc-table.style-ieee th,
+    .doc-table.style-ieee td {
+      border-left: none !important;
+      border-right: none !important;
+      border-top: 0.5px solid #d4d4d8;
+      border-bottom: 0.5px solid #d4d4d8;
+      padding: 5px 8px;
+    }
+    .doc-table.style-ieee thead th {
+      background-color: #f4f4f5 !important;
+      border-bottom: 1.5px solid #000000 !important;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.03em;
+    }
+
+    /* Estilo 4: Minimalista Moderna (solo líneas horizontales sutiles) */
+    .doc-table.style-minimal {
+      border: none;
+    }
+    .doc-table.style-minimal th,
+    .doc-table.style-minimal td {
+      border-left: none !important;
+      border-right: none !important;
+      border-top: none !important;
+      border-bottom: 1px solid #d4d4d8 !important;
+      background-color: #ffffff !important;
+      padding: 8px 10px;
+    }
+    .doc-table.style-minimal thead th {
+      border-bottom: 2px solid #18181b !important;
+      font-weight: 700;
+    }
+
+    /* Estilo 5: Cebra (filas alternadas sombreadas) */
+    .doc-table.style-striped {
+      border-top: 1.5px solid #18181b;
+      border-bottom: 1.5px solid #18181b;
+      border-left: none;
+      border-right: none;
+    }
+    .doc-table.style-striped th,
+    .doc-table.style-striped td {
+      border: none !important;
+      padding: 7px 10px;
+    }
+    .doc-table.style-striped thead th {
+      background-color: #18181b !important;
+      color: #ffffff !important;
+      font-weight: 700;
+    }
+    .doc-table.style-striped tbody tr:nth-child(even) td {
+      background-color: #f4f4f5 !important;
+    }
+
+    /* Mini tabla tipo Excel para gráficos */
+    .chart-excel-wrap {
+      border: 1px solid #d4d4d8;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .chart-excel-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11px;
+    }
+    .chart-excel-table th {
+      background: #f4f4f5;
+      color: #18181b;
+      font-weight: 700;
+      text-align: left;
+      padding: 5px 8px;
+      border-bottom: 1px solid #d4d4d8;
+      border-right: 1px solid #e4e4e7;
+    }
+    .chart-excel-table td {
+      padding: 0;
+      border-bottom: 1px solid #e4e4e7;
+      border-right: 1px solid #e4e4e7;
+    }
+    .chart-excel-table input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #18181b;
+      padding: 5px 8px;
+      font-size: 11px;
+      outline: none;
+    }
+    .chart-excel-table input:focus {
+      background: #eff6ff;
+      box-shadow: inset 0 0 0 1.5px #2563eb;
+    }
 
     /* MathLive */
     math-field {
@@ -693,147 +1247,6 @@
     .toast-enter { animation: slideUp 0.2s ease-out forwards; }
 
     .code-view { font-family: 'Consolas', 'Courier New', monospace; font-size: 0.85rem; line-height: 1.55; tab-size: 2; }
-
-    /* =====================================================================
-       MODO NOCHE (SOLO INTERFAZ — LAS HOJAS SIGUEN BLANCAS)
-       ===================================================================== */
-    body.dark-mode {
-      --workspace-bg: #0f172a;
-      --panel-bg: rgba(30, 41, 59, 0.92);
-      --panel-inner: #0f172a;
-      --panel-text: #f1f5f9;
-      --panel-muted: #94a3b8;
-      color: #f1f5f9;
-    }
-    body.dark-mode .floating-shell { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
-    body.dark-mode .icon-pill-btn:hover,
-    body.dark-mode .ribbon-btn:hover,
-    body.dark-mode .ribbon-btn-sm:hover { background-color: rgba(255, 255, 255, 0.1); }
-    body.dark-mode .icon-pill-btn.active,
-    body.dark-mode .ribbon-btn.active,
-    body.dark-mode .sidebar-tab.active-tab { background-color: #f1f5f9; color: #0f172a; }
-    body.dark-mode .soft-input { background-color: #1e293b; color: #f1f5f9; border-color: rgba(255, 255, 255, 0.1); }
-
-
-    /* =====================================================================
-       TEMAS DE COLOR CON DEGRADADOS SUTILES (MODO CLARO Y OSCURO)
-       ===================================================================== */
-    body[data-theme="mono"] {
-      --workspace-grad: linear-gradient(135deg, #f4f5f7 0%, #e5e8ed 50%, #d8dde4 100%);
-      --panel-bg: rgba(255, 255, 255, 0.92);
-      --panel-inner: #f1f5f9;
-      --panel-text: #18181b;
-      --panel-muted: #64748b;
-    }
-    body.dark-mode[data-theme="mono"] {
-      --workspace-grad: linear-gradient(135deg, #0b1120 0%, #111827 50%, #1e293b 100%);
-      --panel-bg: rgba(30, 41, 59, 0.92);
-      --panel-inner: #0f172a;
-      --panel-text: #f1f5f9;
-      --panel-muted: #94a3b8;
-    }
-
-    body[data-theme="blue"] {
-      --workspace-grad: linear-gradient(135deg, #eff6ff 0%, #dbeafe 55%, #cddff8 100%);
-      --panel-bg: rgba(248, 251, 255, 0.92);
-      --panel-inner: #e7f0fd;
-      --panel-text: #0f2544;
-      --panel-muted: #4b6a94;
-    }
-    body.dark-mode[data-theme="blue"] {
-      --workspace-grad: linear-gradient(135deg, #071324 0%, #0d213d 55%, #132e52 100%);
-      --panel-bg: rgba(17, 36, 64, 0.92);
-      --panel-inner: #0b192e;
-      --panel-text: #e8f1fc;
-      --panel-muted: #8fb0d8;
-    }
-
-    body[data-theme="orange"] {
-      --workspace-grad: linear-gradient(135deg, #fff7ed 0%, #ffedd5 55%, #f9dfc0 100%);
-      --panel-bg: rgba(255, 251, 245, 0.92);
-      --panel-inner: #fcede0;
-      --panel-text: #431c06;
-      --panel-muted: #8a5634;
-    }
-    body.dark-mode[data-theme="orange"] {
-      --workspace-grad: linear-gradient(135deg, #1f1108 0%, #331c0d 55%, #462612 100%);
-      --panel-bg: rgba(54, 30, 15, 0.92);
-      --panel-inner: #261409;
-      --panel-text: #ffedd5;
-      --panel-muted: #d6a27c;
-    }
-
-    body[data-theme="green"] {
-      --workspace-grad: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 55%, #c5f0d4 100%);
-      --panel-bg: rgba(245, 254, 248, 0.92);
-      --panel-inner: #e2f6ea;
-      --panel-text: #0b331d;
-      --panel-muted: #3e7556;
-    }
-    body.dark-mode[data-theme="green"] {
-      --workspace-grad: linear-gradient(135deg, #071b11 0%, #0d2b1c 55%, #133b27 100%);
-      --panel-bg: rgba(16, 46, 31, 0.92);
-      --panel-inner: #092115;
-      --panel-text: #dcfce7;
-      --panel-muted: #83c29e;
-    }
-
-    body[data-theme="yellow"] {
-      --workspace-grad: linear-gradient(135deg, #fefce8 0%, #fef9c3 55%, #f5eab0 100%);
-      --panel-bg: rgba(255, 253, 242, 0.92);
-      --panel-inner: #f8f2d0;
-      --panel-text: #3d3106;
-      --panel-muted: #7e6b29;
-    }
-    body.dark-mode[data-theme="yellow"] {
-      --workspace-grad: linear-gradient(135deg, #1d1806 0%, #2e260a 55%, #3f340e 100%);
-      --panel-bg: rgba(48, 40, 12, 0.92);
-      --panel-inner: #241d07;
-      --panel-text: #fef9c3;
-      --panel-muted: #cbb86f;
-    }
-
-    body[data-theme="purple"] {
-      --workspace-grad: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 55%, #e6d5fa 100%);
-      --panel-bg: rgba(252, 249, 255, 0.92);
-      --panel-inner: #eee3fa;
-      --panel-text: #2e104d;
-      --panel-muted: #6c4a8f;
-    }
-    body.dark-mode[data-theme="purple"] {
-      --workspace-grad: linear-gradient(135deg, #160a24 0%, #25113b 55%, #341852 100%);
-      --panel-bg: rgba(39, 19, 61, 0.92);
-      --panel-inner: #1d0d2e;
-      --panel-text: #f3e8ff;
-      --panel-muted: #b694d9;
-    }
-
-    .theme-swatch {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: none;
-      background-size: 120% 120%;
-      background-position: center;
-      display: block;
-      flex-shrink: 0;
-      padding: 0;
-      margin: 0;
-      outline: none;
-      appearance: none;
-      -webkit-appearance: none;
-      cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .theme-swatch:hover { transform: scale(1.12); }
-    .theme-swatch.active-swatch {
-      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #18181b;
-    }
-    body.dark-mode .theme-swatch.active-swatch {
-      box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #ffffff;
-    }
-
-
 
     /* =====================================================================
        v9: ESTILO APA 7 (TABLAS SIN BORDES VERTICALES), TÍTULOS AUTOMÁTICOS
@@ -908,45 +1321,6 @@
 
 
     /* =====================================================================
-       CORRECCIONES MODO OSCURO PARA INTERFAZ, MODALES Y CAMPOS DINÁMICOS
-       ===================================================================== */
-    body.dark-mode .bg-white { background-color: #1e293b !important; color: #f1f5f9 !important; }
-    body.dark-mode .bg-zinc-50 { background-color: #0f172a !important; color: #f1f5f9 !important; }
-    body.dark-mode .bg-zinc-100 { background-color: #334155 !important; color: #f1f5f9 !important; }
-    body.dark-mode .bg-zinc-200 { background-color: #475569 !important; color: #f8fafc !important; }
-    body.dark-mode .text-zinc-900,
-    body.dark-mode .text-zinc-800,
-    body.dark-mode .text-zinc-700 { color: #e2e8f0 !important; }
-    body.dark-mode .text-zinc-600,
-    body.dark-mode .text-zinc-500 { color: #94a3b8 !important; }
-    body.dark-mode .border-zinc-200,
-    body.dark-mode .border-zinc-300 { border-color: rgba(148, 163, 184, 0.25) !important; }
-    body.dark-mode .hover\:bg-zinc-100:hover,
-    body.dark-mode .hover\:bg-zinc-200:hover { background-color: #334155 !important; }
-    body.dark-mode #themeMenuPopover,
-    body.dark-mode #refPickerModal .floating-shell,
-    body.dark-mode #shortcutsModal .floating-shell {
-      background-color: #1e293b !important;
-      color: #f1f5f9 !important;
-    }
-    body.dark-mode .soft-card input[type="text"],
-    body.dark-mode .soft-card input[type="date"],
-    body.dark-mode .soft-card input[type="number"],
-    body.dark-mode .soft-card select,
-    body.dark-mode .soft-card textarea {
-      color: #f1f5f9 !important;
-    }
-    body.dark-mode .page .bg-white { background-color: #ffffff !important; color: #09090b !important; }
-    body.dark-mode .page .bg-zinc-50 { background-color: #f4f4f5 !important; color: #09090b !important; }
-    body.dark-mode .page .bg-zinc-100 { background-color: #f4f4f5 !important; color: #09090b !important; }
-    body.dark-mode .page .text-zinc-900,
-    body.dark-mode .page .text-zinc-800,
-    body.dark-mode .page .text-zinc-700 { color: #18181b !important; }
-    body.dark-mode .page .text-zinc-500 { color: #71717a !important; }
-    body.dark-mode .page .border-zinc-200,
-    body.dark-mode .page .border-zinc-300 { border-color: #d4d4d8 !important; }
-
-    /* =====================================================================
        v10: CONFIGURACIÓN COMPLETA DE TÍTULOS, NUMERACIÓN Y NOTA (TABLAS/FIGURAS)
        ===================================================================== */
     .auto-caption-wrap.inline-layout {
@@ -995,22 +1369,114 @@
     }
 
     /* =====================================================================
+       ADAPTACIÓN DE INTERFAZ (MODO OSCURO/CLARO) Y AISLAMIENTO DE .PAGE
+       ===================================================================== */
+    html[data-mode="dark"] .bg-white { background-color: var(--tz-surface-solid) !important; color: var(--tz-text) !important; }
+    html[data-mode="dark"] .bg-zinc-50 { background-color: var(--tz-input-bg) !important; color: var(--tz-text) !important; }
+    html[data-mode="dark"] .bg-zinc-100 { background-color: rgba(255, 255, 255, 0.08) !important; color: var(--tz-text) !important; }
+    html[data-mode="dark"] .bg-zinc-200 { background-color: rgba(255, 255, 255, 0.14) !important; color: var(--tz-text) !important; }
+    html[data-mode="dark"] .text-zinc-900,
+    html[data-mode="dark"] .text-zinc-800,
+    html[data-mode="dark"] .text-zinc-700 { color: var(--tz-text) !important; }
+    html[data-mode="dark"] .text-zinc-600,
+    html[data-mode="dark"] .text-zinc-500 { color: var(--tz-muted) !important; }
+    html[data-mode="dark"] .border-zinc-200,
+    html[data-mode="dark"] .border-zinc-300 { border-color: var(--tz-border) !important; }
+    html[data-mode="dark"] .hover\:bg-zinc-100:hover,
+    html[data-mode="dark"] .hover\:bg-zinc-200:hover { background-color: var(--tz-surface-hover) !important; }
+    html[data-mode="dark"] select option { background-color: var(--tz-surface-solid); color: var(--tz-text); }
+    html[data-mode="dark"] .bg-rose-50 { background-color: rgba(225, 29, 72, 0.16) !important; color: #fda4af !important; border: 1px solid rgba(244, 63, 94, 0.3); }
+    html[data-mode="dark"] .bg-rose-50:hover { background-color: rgba(225, 29, 72, 0.28) !important; }
+    html[data-mode="dark"] #unsavedTexNoticeBanner {
+      background-color: rgba(217, 119, 6, 0.18) !important;
+      color: #fde68a !important;
+      border: 1px solid rgba(245, 158, 11, 0.38);
+    }
+    #ribbonBar .border-slate-300\/60 { border-color: var(--tz-border) !important; }
+    #leftSidebar .ring-zinc-900 { --tw-ring-color: var(--tz-accent) !important; }
+    #docStatsPill { border-radius: var(--r-pill); }
+
+    /* Botones oscuros heredados adoptan el acento activo */
+    #leftSidebar .bg-zinc-900,
+    #refPickerModal .bg-zinc-900,
+    #shortcutsModal .bg-zinc-900,
+    #viewLatex .bg-zinc-900,
+    #viewBibtex .bg-zinc-900,
+    #viewJson .bg-zinc-900,
+    #quickExportZipBtn {
+      background-color: var(--tz-accent) !important;
+      color: var(--tz-accent-contrast) !important;
+      border-radius: var(--r-pill);
+    }
+    #leftSidebar .bg-zinc-900:hover,
+    #refPickerModal .bg-zinc-900:hover,
+    #shortcutsModal .bg-zinc-900:hover,
+    #quickExportZipBtn:hover { background-color: var(--tz-accent-hover) !important; }
+
+    /* Modales con cristal limpio y fondo con desenfoque */
+    #refPickerModal, #shortcutsModal {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    #refPickerModal .floating-shell,
+    #shortcutsModal .floating-shell {
+      background-color: var(--tz-surface-solid) !important;
+      color: var(--tz-text) !important;
+      border: 1px solid var(--tz-border-strong) !important;
+    }
+
+    /* Aislamiento estricto de la hoja blanca .page */
+    .page .bg-white { background-color: #ffffff !important; color: #09090b !important; }
+    .page .bg-zinc-50,
+    .page .bg-zinc-100 { background-color: #f4f4f5 !important; color: #09090b !important; }
+    .page .bg-zinc-200 { background-color: #e4e4e7 !important; color: #09090b !important; }
+    .page .text-zinc-900,
+    .page .text-zinc-800,
+    .page .text-zinc-700 { color: #18181b !important; }
+    .page .text-zinc-500 { color: #71717a !important; }
+    .page .border-zinc-200,
+    .page .border-zinc-300 { border-color: #d4d4d8 !important; }
+    .page .bg-zinc-900 { background-color: #18181b !important; color: #ffffff !important; border-radius: 8px; }
+    .page select option { background-color: #ffffff; color: #18181b; }
+
+    /* Botón flotante del ojo (override final sobre estilos heredados) */
+    #previewEyeBtn {
+      background-color: var(--tz-accent);
+      color: var(--tz-accent-contrast);
+      border-radius: var(--r-pill);
+      border: 1px solid var(--tz-border);
+    }
+    #previewEyeBtn:hover { background-color: var(--tz-accent-hover); }
+    body.preview-mode #previewEyeBtn { background-color: #059669; color: #ffffff; }
+
+    /* Barra flotante de selección múltiple */
+    #multiBlockBar {
+      background-color: var(--tz-surface-solid);
+      color: var(--tz-text);
+      border: 1px solid var(--tz-border-strong);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* =====================================================================
        IMPRESIÓN / EXPORTACIÓN PDF LIMPIA
        ===================================================================== */
     @page { size: letter; margin: 0; }
 
     @media print {
-      body, html { background: #ffffff !important; overflow: visible !important; height: auto !important; }
-      #topFloatingHeader, #leftSidebar, #toastContainer, #previewEyeBtn,
-      #unsavedTexNoticeBanner, #docStatsPill,
+      html, body { background: #ffffff !important; overflow: visible !important; height: auto !important; display: block !important; }
+      .tz-bg, .tz-topbar, #topFloatingHeader, #leftSidebar, #toastContainer, #previewEyeBtn,
+      #unsavedTexNoticeBanner, #docStatsPill, #multiBlockBar,
       .block-toolbar, .block-insert-zone, .table-controls, .eq-controls,
       .chart-controls, .image-meta-controls, .block-meta-controls,
-      .page-bottom-quick-add, .pagebreak-ui,
-      #viewLatex, #viewBibtex, #viewJson, #refPickerModal {
+      .page-bottom-quick-add, .pagebreak-ui, .header-controls, .caption-meta-controls,
+      .tbl-plus-btn, .table-col-inserters, .table-row-inserters,
+      #viewLatex, #viewBibtex, #viewJson, #refPickerModal, #shortcutsModal {
         display: none !important;
       }
+      .tz-shell { display: block !important; padding: 0 !important; overflow: visible !important; }
       #workspaceArea { overflow: visible !important; padding: 0 !important; background: #ffffff !important; }
-      #pagesZoomContainer { transform: none !important; }
+      #pagesZoomContainer { zoom: 1 !important; transform: none !important; }
       #pagesWrapper { gap: 0 !important; padding: 0 !important; }
       .page {
         box-shadow: none !important;
@@ -1028,30 +1494,30 @@
         background-color: transparent !important;
       }
       math-field { border-color: transparent !important; box-shadow: none !important; background: transparent !important; padding: 2px 0 !important; }
+      math-field::part(virtual-keyboard-toggle),
+      math-field::part(menu-toggle) { display: none !important; }
     }
   </style>
 </head>
-<body class="h-screen flex flex-col p-3 gap-3">
+<body>
 
-  <!-- =====================================================================
-       BARRA SUPERIOR FLOTANTE Y REDONDEADA
-       ===================================================================== -->
-  <header id="topFloatingHeader" class="floating-shell px-2.5 py-2 flex flex-col gap-2 shrink-0 z-30">
-    <div class="flex items-center gap-2 min-w-0">
-      <button id="toggleSidebarBtn" title="Abrir/Cerrar panel lateral"
-        class="floating-pill icon-pill-btn w-10 h-10 p-0 shrink-0">
-        <i class="fa-solid fa-bars text-base"></i>
-      </button>
+  <!-- Fondo fijo de destellos móviles y titilantes (CSS puro) -->
+  <div class="tz-bg" aria-hidden="true">
+    <div class="tz-orb tz-orb-1"></div>
+    <div class="tz-orb tz-orb-2"></div>
+    <div class="tz-orb tz-orb-3"></div>
+  </div>
 
-      <!-- Cápsula central de título y vistas -->
-      <div class="floating-pill flex-1 min-w-0 px-2 py-1 flex items-center justify-between gap-2 overflow-x-auto custom-scroll">
-        <div class="flex items-center gap-2 min-w-0 px-1.5">
-          <i class="fa-solid fa-file-code text-sm opacity-75"></i>
-          <span class="font-bold text-xs sm:text-sm truncate">LaTeX Studio</span>
-          <span id="headerFilenameBadge" class="text-[11px] opacity-60 font-mono truncate hidden md:inline">documento.zip</span>
-        </div>
+  <!-- Barra superior pegada a top: 0 (sin logo ni nombre arriba a la izquierda) -->
+  <header id="topFloatingHeader" class="tz-topbar">
+    <div class="tz-topbar-row">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="toggleSidebarBtn" title="Abrir/Cerrar panel lateral"
+          class="floating-pill icon-pill-btn w-9 h-9 p-0 shrink-0">
+          <i class="fa-solid fa-bars text-sm"></i>
+        </button>
 
-        <div class="flex items-center gap-1 shrink-0">
+        <div class="floating-pill px-1.5 py-1 flex items-center gap-1 overflow-x-auto custom-scroll rounded-full">
           <button id="viewBtnEditor" class="icon-pill-btn h-8 active" onclick="switchView('editor')">
             <i class="fa-regular fa-file-lines"></i><span class="hidden sm:inline">Hoja</span>
           </button>
@@ -1066,61 +1532,49 @@
             <i class="fa-solid fa-brackets-curly"></i><span class="hidden sm:inline">JSON</span>
           </button>
         </div>
+
+        <span id="headerFilenameBadge" class="text-[11px] opacity-65 font-mono truncate hidden xl:inline max-w-[180px]">documento.zip</span>
       </div>
 
-      <!-- Cápsula derecha de acciones rápidas -->
-      <div class="floating-pill px-1.5 py-1 flex items-center gap-1 shrink-0">
-        <span id="statusIndicator" class="text-[11px] px-2 font-medium hidden lg:inline whitespace-nowrap">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="statusIndicator" class="text-[11px] px-2 font-medium hidden 2xl:inline whitespace-nowrap">
           <i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i>Compilado ✓
         </span>
 
-        <div class="hidden xl:flex items-center gap-0.5 px-1">
+        <div class="hidden xl:flex items-center gap-0.5 floating-pill px-1.5 py-0.5 rounded-full">
           <button onclick="adjustZoom(-0.1)" class="ribbon-btn-sm w-7 h-7" title="Alejar hoja"><i class="fa-solid fa-minus text-[10px]"></i></button>
           <span id="zoomLabel" class="text-[11px] font-mono w-10 text-center">100%</span>
           <button onclick="adjustZoom(0.1)" class="ribbon-btn-sm w-7 h-7" title="Acercar hoja"><i class="fa-solid fa-plus text-[10px]"></i></button>
         </div>
 
-        <button id="compileTopBtn" onclick="compileDocument(true)" title="Compilar (Ctrl+Enter o clic en bordes grises)"
-          class="icon-pill-btn h-8">
+        <button id="compileTopBtn" onclick="compileDocument(true)" title="Compilar (Ctrl+Enter o clic en bordes)"
+          class="floating-pill icon-pill-btn h-9">
           <i class="fa-solid fa-play text-[10px]"></i><span class="hidden md:inline">Compilar</span>
         </button>
 
-        <div class="relative">
-          <button id="themeMenuBtn" onclick="toggleThemeMenu(event)" title="Personalizar tema de color"
-            class="icon-pill-btn h-8 w-8 p-0">
-            <i class="fa-solid fa-palette"></i>
+        <!-- Controles Tecnozen: modo claro/oscuro, 10 paletas y movimiento -->
+        <div class="tz-topbar-controls">
+          <button type="button" class="tz-btn-mode" aria-label="Cambiar modo claro u oscuro" title="Modo claro / oscuro">
+            <i class="fa-solid fa-sun"></i>
           </button>
-          <div id="themeMenuPopover" class="hidden absolute right-0 top-10 z-50 floating-shell bg-white p-3 w-56 space-y-2.5 shadow-2xl" onclick="event.stopPropagation()">
-            <div class="text-[10px] font-bold uppercase tracking-wider opacity-60">Tema de color</div>
-            <div class="flex items-center justify-between gap-1.5">
-              <button type="button" class="theme-swatch" data-theme-swatch="mono" title="Blanco / Negro" style="background: linear-gradient(135deg, #f4f5f7, #9ca3af);" onclick="applyColorTheme('mono')"></button>
-              <button type="button" class="theme-swatch" data-theme-swatch="blue" title="Azul" style="background: linear-gradient(135deg, #dbeafe, #60a5fa);" onclick="applyColorTheme('blue')"></button>
-              <button type="button" class="theme-swatch" data-theme-swatch="orange" title="Naranja" style="background: linear-gradient(135deg, #ffedd5, #fb923c);" onclick="applyColorTheme('orange')"></button>
-              <button type="button" class="theme-swatch" data-theme-swatch="green" title="Verde" style="background: linear-gradient(135deg, #dcfce7, #4ade80);" onclick="applyColorTheme('green')"></button>
-              <button type="button" class="theme-swatch" data-theme-swatch="yellow" title="Amarillo" style="background: linear-gradient(135deg, #fef9c3, #facc15);" onclick="applyColorTheme('yellow')"></button>
-              <button type="button" class="theme-swatch" data-theme-swatch="purple" title="Morado" style="background: linear-gradient(135deg, #f3e8ff, #a855f7);" onclick="applyColorTheme('purple')"></button>
-            </div>
-            <button type="button" onclick="toggleDarkMode()" class="w-full py-1.5 px-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-[11px] font-semibold flex items-center justify-center gap-2 cursor-pointer">
-              <i id="darkModeMenuIcon" class="fa-solid fa-moon"></i><span id="darkModeMenuLabel">Modo oscuro</span>
-            </button>
-            <button type="button" onclick="openShortcutsModal()" class="w-full py-1.5 px-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-[11px] font-semibold flex items-center justify-center gap-2 cursor-pointer">
-              <i class="fa-solid fa-keyboard"></i><span>Atajos de teclado</span>
-            </button>
-          </div>
+          <div class="tz-palette-picker" role="group" aria-label="Selector de paleta"></div>
+          <button type="button" class="tz-btn-motion" aria-label="Pausar o reanudar destellos" title="Pausar / reanudar destellos">
+            <i class="fa-solid fa-pause"></i>
+          </button>
         </div>
 
-        <button id="darkModeToggleBtn" onclick="toggleDarkMode()" title="Modo Noche (solo interfaz)"
-          class="icon-pill-btn h-8 w-8 p-0">
-          <i id="darkModeIcon" class="fa-solid fa-moon"></i>
+        <button type="button" onclick="openShortcutsModal()" title="Atajos de teclado"
+          class="floating-pill icon-pill-btn h-9 w-9 p-0 hidden sm:inline-flex">
+          <i class="fa-solid fa-keyboard text-xs"></i>
         </button>
 
         <button id="quickExportZipBtn" title="Guardar proyecto como .zip"
-          class="icon-pill-btn h-8 bg-zinc-900 text-white hover:bg-zinc-700">
+          class="icon-pill-btn h-9 tz-btn-primary">
           <i class="fa-solid fa-file-zipper"></i><span class="hidden sm:inline">Guardar .zip</span>
         </button>
 
         <button id="toggleRibbonBtn" onclick="toggleRibbon()" title="Contraer/Expandir cinta"
-          class="icon-pill-btn h-8 w-8 p-0">
+          class="floating-pill icon-pill-btn h-9 w-9 p-0">
           <i id="toggleRibbonIcon" class="fa-solid fa-chevron-up text-xs"></i>
         </button>
       </div>
@@ -1174,7 +1628,9 @@
         <button class="ribbon-btn" onclick="openRefPickerModal()" title="Insertar referencia cruzada (\ref / \eqref)"><i class="fa-solid fa-link text-xs"></i><span>Ref.</span></button>
         <button class="ribbon-btn" onclick="openQuickCitePicker()" title="Insertar cita BibTeX"><i class="fa-solid fa-quote-right text-xs"></i><span>Cita</span></button>
         <button class="ribbon-btn" onclick="addBlock('header')"><i class="fa-solid fa-heading text-xs"></i><span>Encab.</span></button>
+        <button class="ribbon-btn" onclick="addBlock('toc')"><i class="fa-solid fa-list-ol text-xs"></i><span>Índice</span></button>
         <button class="ribbon-btn" onclick="addBlock('pagebreak')"><i class="fa-solid fa-scissors text-xs"></i><span>Salto</span></button>
+
       </div>
     </nav>
   </header>
@@ -1188,10 +1644,10 @@
   <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
 
   <!-- Contenedor principal -->
-  <div class="flex-1 flex min-h-0 gap-3 relative overflow-hidden">
+  <div class="tz-shell">
 
     <!-- BARRA LATERAL FLOTANTE (4 PESTAÑAS) -->
-    <aside id="leftSidebar" class="floating-shell w-80 max-w-[90vw] flex flex-col shrink-0 z-20 p-3 gap-3 overflow-hidden">
+    <aside id="leftSidebar" class="tz-sidebar floating-shell p-3 gap-3">
       <div class="floating-pill grid grid-cols-4 gap-1 p-1 shrink-0">
         <button class="sidebar-tab active-tab" data-tab="tab-archivo"><i class="fa-solid fa-folder block text-xs mb-0.5"></i>Archivo</button>
         <button class="sidebar-tab" data-tab="tab-plantillas"><i class="fa-solid fa-layer-group block text-xs mb-0.5"></i>Plant.</button>
@@ -1251,17 +1707,6 @@
           <button onclick="confirmResetDocument()" class="w-full py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
             <i class="fa-solid fa-trash-can"></i>Nuevo documento / Limpiar
           </button>
-
-          <div class="soft-card text-[11px] space-y-1 opacity-85">
-            <div class="font-semibold"><i class="fa-solid fa-keyboard mr-1"></i>Atajos</div>
-            <ul class="list-disc pl-4 space-y-0.5 text-[10px]">
-              <li><b>Ctrl+Enter</b> o <b>clic en bordes grises:</b> compila.</li>
-              <li><b>Ctrl+S:</b> guarda en el navegador.</li>
-              <li><b>Ctrl+Z / Ctrl+Y:</b> deshacer y rehacer bloques.</li>
-              <li><b>Tab en tabla:</b> siguiente celda (+ fila al final).</li>
-              <li><b>Esc:</b> cierra menús / sale de vista previa.</li>
-            </ul>
-          </div>
         </div>
 
         <!-- TAB 2: PLANTILLAS (.tpl.json) -->
@@ -1300,18 +1745,14 @@
                 </div>
               </div>
               <input id="tplName" type="text" placeholder="Nombre" oninput="syncTemplateFormToState()" class="soft-input" />
-              <div class="grid grid-cols-2 gap-1.5">
+              <div>
                 <input id="tplCategory" type="text" placeholder="Categoría" oninput="syncTemplateFormToState()" class="soft-input" />
-                <select id="tplMode" onchange="syncTemplateFormToState()" class="soft-input">
-                  <option value="document">Documento</option>
-                  <option value="chapter">Capítulo (\input)</option>
-                </select>
               </div>
               <div>
-                <label class="block text-[10px] opacity-70 mb-0.5">Estilo editorial (tablas y figuras)</label>
-                <select id="tplStylePreset" onchange="syncTemplateFormToState()" class="soft-input">
-                  <option value="standard">Estándar</option>
-                  <option value="apa7">APA 7 (sin bordes verticales)</option>
+                <label class="block text-[10px] opacity-70 mb-0.5">Numeración de tablas, figuras y ecuaciones</label>
+                <select id="tplNumberingMode" onchange="syncTemplateFormToState()" class="soft-input">
+                  <option value="independent">Independiente (1, 2, 3...)</option>
+                  <option value="section">Por sección (1.1, 1.2, 2.1...)</option>
                 </select>
               </div>
               <div>
@@ -1417,6 +1858,10 @@
               </select>
             </div>
             <input id="refAuthor" type="text" placeholder="Autor(es) separados por 'and'" class="soft-input" />
+            <label class="flex items-center gap-1.5 text-[10px] opacity-80 cursor-pointer">
+              <input id="refInstitutional" type="checkbox" class="rounded" />
+              <span>Autor institucional (mostrar nombre completo)</span>
+            </label>
             <input id="refTitle" type="text" placeholder="Título" class="soft-input" />
             <div class="grid grid-cols-3 gap-1.5">
               <input id="refYear" type="text" placeholder="Año" class="soft-input font-mono" />
@@ -1442,7 +1887,7 @@
     </aside>
 
     <!-- ÁREA PRINCIPAL (clic en los bordes grises = COMPILAR) -->
-    <main class="flex-1 overflow-y-auto custom-scroll px-2 sm:px-6 pt-2" id="workspaceArea"
+    <main class="tz-main custom-scroll px-2 sm:px-6 pt-2" id="workspaceArea"
       title="Haz clic en el fondo gris para compilar ecuaciones y paginar">
 
       <!-- VISTA 1: HOJA -->
@@ -1529,7 +1974,45 @@
         <h3 class="text-sm font-bold"><i class="fa-solid fa-link mr-1.5"></i>Insertar referencia cruzada</h3>
         <button onclick="closeRefPickerModal()" class="ribbon-btn-sm"><i class="fa-solid fa-xmark"></i></button>
       </div>
+      <details class="rounded-xl bg-zinc-100 p-2 text-[11px] space-y-2">
+        <summary class="font-semibold cursor-pointer select-none flex items-center justify-between">
+          <span><i class="fa-solid fa-sliders mr-1.5"></i>Personalizar formato de referencias</span>
+        </summary>
+        <div class="pt-2 space-y-2">
+          <div class="grid grid-cols-3 gap-1.5 items-center">
+            <span class="font-medium opacity-80">Tablas:</span>
+            <input id="refFmtTableName" type="text" placeholder="Tabla" oninput="saveRefFormatSettings()" class="soft-input py-1 px-1.5 text-[11px]" />
+            <select id="refFmtTableStyle" onchange="saveRefFormatSettings()" class="soft-input py-1 px-1 text-[10px]">
+              <option value="plain">Tabla 1</option>
+              <option value="numParen">Tabla (1)</option>
+              <option value="allParen">(Tabla 1)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 items-center">
+            <span class="font-medium opacity-80">Figuras:</span>
+            <input id="refFmtFigureName" type="text" placeholder="Figura" oninput="saveRefFormatSettings()" class="soft-input py-1 px-1.5 text-[11px]" />
+            <select id="refFmtFigureStyle" onchange="saveRefFormatSettings()" class="soft-input py-1 px-1 text-[10px]">
+              <option value="plain">Figura 1</option>
+              <option value="numParen">Figura (1)</option>
+              <option value="allParen">(Figura 1)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 items-center">
+            <span class="font-medium opacity-80">Ecuaciones:</span>
+            <input id="refFmtEqName" type="text" placeholder="Ecuación" oninput="saveRefFormatSettings()" class="soft-input py-1 px-1.5 text-[11px]" />
+            <select id="refFmtEqStyle" onchange="saveRefFormatSettings()" class="soft-input py-1 px-1 text-[10px]">
+              <option value="numParen">Ecuación (1)</option>
+              <option value="plain">Ecuación 1</option>
+              <option value="allParen">(Ecuación 1)</option>
+            </select>
+          </div>
+        </div>
+      </details>
       <div id="refPickerList" class="space-y-1.5 max-h-72 overflow-y-auto custom-scroll"></div>
+      <div id="refPickerMultiBar" class="hidden pt-2 border-t border-zinc-200 flex items-center justify-between gap-2">
+        <span id="refPickerMultiCount" class="text-[11px] opacity-75">0 citas marcadas</span>
+        <button type="button" onclick="insertSelectedMultiCites()" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-700 text-white text-xs font-semibold cursor-pointer">Insertar citas múltiples</button>
+      </div>
     </div>
   </div>
 
@@ -1569,8 +2052,6 @@
      *************************************************************************/
     const STORAGE_KEY_TEMPLATES = 'latex_studio_templates_v4';
     const STORAGE_KEY_DOC = 'latex_studio_current_doc_v4';
-    const STORAGE_KEY_DARK = 'latex_studio_dark_mode_v4';
-    const STORAGE_KEY_THEME = 'latex_studio_theme_v8';
     const STORAGE_KEY_SHORTCUTS = 'latex_studio_shortcuts_v9';
 
     const DEFAULT_SHORTCUTS = {
@@ -1708,6 +2189,7 @@
     let currentZoom = 1;
     let editingRefIndex = -1;
     let lastFocusedParagraphId = null;
+    let lastCaretOffset = null;
     let latexHasUnsavedChanges = false;
     let activeInsertPopoverZone = null;
     let draggedBlockId = null;
@@ -2077,36 +2559,112 @@
     /*************************************************************************
      * 2. UTILIDADES DE INTERFAZ, MÁRGENES, VISTA PREVIA (OJO) Y ESTADÍSTICAS
      *************************************************************************/
-    function applyColorTheme(theme) {
-      const valid = ['mono', 'blue', 'orange', 'green', 'yellow', 'purple'];
-      const chosen = valid.includes(theme) ? theme : 'mono';
-      document.body.setAttribute('data-theme', chosen);
-      document.querySelectorAll('[data-theme-swatch]').forEach(el => {
-        el.classList.toggle('active-swatch', el.getAttribute('data-theme-swatch') === chosen);
+    const TZ_STORAGE_KEY = 'tz_theme_v1';
+    const TZ_PALETTES = [
+      { id: 'rojo', label: 'Rojo', swatch: '#ef4444' },
+      { id: 'naranja', label: 'Naranja', swatch: '#f97316' },
+      { id: 'amarillo', label: 'Amarillo', swatch: '#eab308' },
+      { id: 'verde', label: 'Verde', swatch: '#22c55e' },
+      { id: 'cian', label: 'Cian', swatch: '#06b6d4' },
+      { id: 'azul', label: 'Azul', swatch: '#3b82f6' },
+      { id: 'violeta', label: 'Violeta', swatch: '#8b5cf6' },
+      { id: 'rosa', label: 'Rosa', swatch: '#ec4899' },
+      { id: 'dorado', label: 'Dorado', swatch: '#d4a63a' },
+      { id: 'monocromo', label: 'Monocromo', swatch: 'linear-gradient(135deg, #f4f4f5 50%, #18181b 50%)' }
+    ];
+
+    function tzLoadState() {
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const defaults = { mode: 'dark', palette: 'monocromo', motion: prefersReduced ? 'off' : 'on' };
+      try {
+        const raw = localStorage.getItem(TZ_STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        const validIds = TZ_PALETTES.map(p => p.id);
+        return {
+          mode: parsed.mode === 'light' ? 'light' : 'dark',
+          palette: validIds.includes(parsed.palette) ? parsed.palette : defaults.palette,
+          motion: parsed.motion === 'off' ? 'off' : 'on'
+        };
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    function tzSaveState(state) {
+      try { localStorage.setItem(TZ_STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function tzApplyTheme(state) {
+      const root = document.documentElement;
+      root.setAttribute('data-mode', state.mode);
+      root.setAttribute('data-palette', state.palette);
+      root.setAttribute('data-motion', state.motion);
+
+      const modeBtn = document.querySelector('.tz-btn-mode');
+      if (modeBtn) {
+        const isDark = state.mode === 'dark';
+        modeBtn.innerHTML = isDark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+        modeBtn.setAttribute('title', isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+        modeBtn.setAttribute('aria-pressed', String(!isDark));
+      }
+
+      const motionBtn = document.querySelector('.tz-btn-motion');
+      if (motionBtn) {
+        const isOn = state.motion === 'on';
+        motionBtn.innerHTML = isOn ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+        motionBtn.setAttribute('title', isOn ? 'Pausar destellos' : 'Reanudar destellos');
+        motionBtn.setAttribute('aria-pressed', String(!isOn));
+      }
+
+      document.querySelectorAll('.tz-swatch').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-tz-palette') === state.palette));
       });
-      try { localStorage.setItem(STORAGE_KEY_THEME, chosen); } catch (e) {}
     }
 
-    function toggleThemeMenu(e) {
-      if (e) e.stopPropagation();
-      const pop = document.getElementById('themeMenuPopover');
-      if (pop) pop.classList.toggle('hidden');
+    function tzToggleMode() {
+      const state = tzLoadState();
+      state.mode = state.mode === 'dark' ? 'light' : 'dark';
+      tzApplyTheme(state);
+      tzSaveState(state);
     }
 
-    function applyDarkMode(enabled) {
-      document.body.classList.toggle('dark-mode', enabled);
-      const icon = document.getElementById('darkModeIcon');
-      if (icon) icon.className = enabled ? 'fa-solid fa-sun text-amber-300' : 'fa-solid fa-moon';
-      const mIcon = document.getElementById('darkModeMenuIcon');
-      const mLabel = document.getElementById('darkModeMenuLabel');
-      if (mIcon) mIcon.className = enabled ? 'fa-solid fa-sun text-amber-500' : 'fa-solid fa-moon';
-      if (mLabel) mLabel.textContent = enabled ? 'Modo claro' : 'Modo oscuro';
+    function tzSetPalette(palette) {
+      if (!TZ_PALETTES.some(p => p.id === palette)) return;
+      const state = tzLoadState();
+      state.palette = palette;
+      tzApplyTheme(state);
+      tzSaveState(state);
     }
 
-    function toggleDarkMode() {
-      const next = !document.body.classList.contains('dark-mode');
-      applyDarkMode(next);
-      try { localStorage.setItem(STORAGE_KEY_DARK, next ? '1' : '0'); } catch (e) {}
+    function tzToggleMotion() {
+      const state = tzLoadState();
+      state.motion = state.motion === 'on' ? 'off' : 'on';
+      tzApplyTheme(state);
+      tzSaveState(state);
+    }
+
+    function tzInitControls() {
+      const picker = document.querySelector('.tz-palette-picker');
+      if (picker && picker.childElementCount === 0) {
+        TZ_PALETTES.forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tz-swatch';
+          btn.setAttribute('data-tz-palette', p.id);
+          btn.setAttribute('title', `Paleta ${p.label}`);
+          btn.setAttribute('aria-label', `Paleta ${p.label}`);
+          btn.setAttribute('aria-pressed', 'false');
+          btn.style.background = p.swatch;
+          btn.addEventListener('click', () => tzSetPalette(p.id));
+          picker.appendChild(btn);
+        });
+      }
+      const modeBtn = document.querySelector('.tz-btn-mode');
+      if (modeBtn) modeBtn.addEventListener('click', tzToggleMode);
+      const motionBtn = document.querySelector('.tz-btn-motion');
+      if (motionBtn) motionBtn.addEventListener('click', tzToggleMotion);
+      tzApplyTheme(tzLoadState());
     }
 
     function toggleRibbon() {
@@ -2309,6 +2867,7 @@
         filenamePattern: raw.filenamePattern || id,
         mode: raw.mode === 'chapter' ? 'chapter' : 'document',
         stylePreset: raw.stylePreset || 'standard',
+        numberingMode: raw.numberingMode === 'section' ? 'section' : 'independent',
         captionStyle: raw.captionStyle && typeof raw.captionStyle === 'object' ? { ...raw.captionStyle } : null,
         font: raw.font || null,
         latex: {
@@ -2358,8 +2917,10 @@
         const c = docState.template;
         document.getElementById('tplName').value = c.name || '';
         document.getElementById('tplCategory').value = c.category || '';
-        document.getElementById('tplMode').value = c.mode || 'document';
+        const tm = document.getElementById('tplMode'); if (tm) tm.value = c.mode || 'document';
         const sp = document.getElementById('tplStylePreset'); if (sp) sp.value = c.stylePreset || 'standard';
+        const nm = document.getElementById('tplNumberingMode');
+        if (nm) nm.value = c.numberingMode === 'section' ? 'section' : 'independent';
         document.getElementById('tplFilenamePattern').value = c.filenamePattern || '';
         document.getElementById('tplIdPreview').textContent = `Archivo repo: ${c.id}.tpl.json`;
         document.getElementById('tplDocClass').value = c.latex?.documentClass || 'article';
@@ -2392,14 +2953,14 @@
       if (fields.length === 0) { container.innerHTML = '<div class="text-[10px] opacity-60 italic">Sin campos configurados.</div>'; return; }
       container.innerHTML = fields.map((f, idx) => `
         <div class="bg-white rounded-xl p-2 space-y-1.5">
-          <div class="flex items-center gap-1.5">
-            <input type="checkbox" ${f.visible !== false ? 'checked' : ''} title="Mostrar en encabezado" onchange="updateTemplateFieldMeta(${idx}, 'visible', this.checked)" class="rounded cursor-pointer" />
-            <input type="text" value="${escapeHtml(f.label)}" oninput="updateTemplateFieldMeta(${idx}, 'label', this.value)" class="flex-1 text-[11px] font-semibold bg-transparent border-b border-zinc-200 focus:outline-none focus:border-black" />
-            <select onchange="updateTemplateFieldMeta(${idx}, 'type', this.value)" class="text-[10px] bg-zinc-100 rounded px-1 py-0.5 border border-zinc-200">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <input type="checkbox" ${f.visible !== false ? 'checked' : ''} title="Mostrar en encabezado" onchange="updateTemplateFieldMeta(${idx}, 'visible', this.checked)" class="rounded cursor-pointer shrink-0" />
+            <input type="text" value="${escapeHtml(f.label)}" oninput="updateTemplateFieldMeta(${idx}, 'label', this.value)" class="flex-1 min-w-0 text-[11px] font-semibold bg-transparent border-b border-zinc-200 focus:outline-none focus:border-black" />
+            <select onchange="updateTemplateFieldMeta(${idx}, 'type', this.value)" class="text-[10px] bg-zinc-100 rounded px-1 py-0.5 border border-zinc-200 shrink-0">
               <option value="text" ${f.type !== 'date' ? 'selected' : ''}>Texto</option>
               <option value="date" ${f.type === 'date' ? 'selected' : ''}>Fecha</option>
             </select>
-            <button onclick="removeTemplateDynamicField(${idx})" class="text-rose-600 text-[10px] px-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            <button onclick="removeTemplateDynamicField(${idx})" class="text-rose-600 text-[10px] px-1 cursor-pointer shrink-0"><i class="fa-solid fa-xmark"></i></button>
           </div>
           <div class="flex items-center gap-1.5">
             <span class="text-[9px] font-mono opacity-60">{${escapeHtml(f.key)}}</span>
@@ -2468,8 +3029,10 @@
       c.name = document.getElementById('tplName').value;
       c.id = slugify(c.name) || c.id;
       c.category = document.getElementById('tplCategory').value;
-      c.mode = document.getElementById('tplMode').value;
+      const tm = document.getElementById('tplMode'); if (tm) c.mode = tm.value;
       const sp = document.getElementById('tplStylePreset'); if (sp) c.stylePreset = sp.value;
+      const nm = document.getElementById('tplNumberingMode');
+      if (nm) c.numberingMode = nm.value === 'section' ? 'section' : 'independent';
       c.filenamePattern = document.getElementById('tplFilenamePattern').value;
       c.latex.documentClass = document.getElementById('tplDocClass').value || 'article';
       const mt = document.getElementById('tplMarginTop').value.trim() || '2.2cm';
@@ -2954,12 +3517,63 @@
       return m ? m[1].trim() : 'Tabla';
     }
 
+    const STORAGE_KEY_REF_FMT = 'latex_studio_ref_format_v1';
+
+    function getRefFormatSettings() {
+      const defaults = {
+        tableName: getTableDisplayName(),
+        tableStyle: 'plain',     // 'plain' | 'numParen' | 'allParen'
+        figureName: 'Figura',
+        figureStyle: 'plain',
+        eqName: 'Ecuación',
+        eqStyle: 'numParen'
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_REF_FMT);
+        if (raw) return { ...defaults, ...JSON.parse(raw) };
+      } catch (e) {}
+      return defaults;
+    }
+
+    function formatRefParts(name, num, style) {
+      const cleanName = (name || '').trim();
+      if (style === 'allParen') return `(${cleanName} ${num})`;
+      if (style === 'numParen') return `${cleanName} (${num})`;
+      return `${cleanName} ${num}`;
+    }
+
+    function buildRefInsertText(name, label, style, isEq = false) {
+      const cleanName = (name || '').trim();
+      const cmd = isEq ? `\\eqref{${label}}` : `\\ref{${label}}`;
+      if (style === 'allParen') return `(${cleanName} \\ref{${label}})`;
+      if (style === 'numParen') return `${cleanName} (\\ref{${label}})`;
+      return `${cleanName} \\ref{${label}}`;
+    }
+
+    function saveRefFormatSettings() {
+      const settings = {
+        tableName: (document.getElementById('refFmtTableName')?.value || '').trim() || 'Tabla',
+        tableStyle: document.getElementById('refFmtTableStyle')?.value || 'plain',
+        figureName: (document.getElementById('refFmtFigureName')?.value || '').trim() || 'Figura',
+        figureStyle: document.getElementById('refFmtFigureStyle')?.value || 'plain',
+        eqName: (document.getElementById('refFmtEqName')?.value || '').trim() || 'Ecuación',
+        eqStyle: document.getElementById('refFmtEqStyle')?.value || 'numParen'
+      };
+      try { localStorage.setItem(STORAGE_KEY_REF_FMT, JSON.stringify(settings)); } catch (e) {}
+      openRefPickerModal();
+      compileDocument(false);
+    }
+
     function buildReferenceAndSectionMap() {
-      const preamble = docState.template?.latex?.extraPreamble || '';
-      const eqBySec = /\\numberwithin\{equation\}\{section\}/.test(preamble);
-      const tabBySec = /\\numberwithin\{table\}\{section\}/.test(preamble);
-      const figBySec = /\\numberwithin\{figure\}\{section\}/.test(preamble);
-      const tableName = getTableDisplayName();
+      const mode = docState.template?.numberingMode || 'independent';
+      const bySection = mode === 'section';
+      const eqBySec = bySection;
+      const tabBySec = bySection;
+      const figBySec = bySection;
+      const rf = getRefFormatSettings();
+      const tableName = rf.tableName || getTableDisplayName();
+      const figureName = rf.figureName || 'Figura';
+      const eqName = rf.eqName || 'Ecuación';
 
       let sec = 0, eq = 0, tab = 0, fig = 0;
       const refMap = {};
@@ -2983,11 +3597,11 @@
             refMetaMap[lbl] = {
               label: lbl,
               refKind: 'equation',
-              typeLabel: 'Ecuación',
+              typeLabel: eqName,
               num: labelNum,
-              display: `Ecuación (${labelNum})`,
+              display: formatRefParts(eqName, labelNum, rf.eqStyle),
               cmd: `\\eqref{${lbl}}`,
-              insertText: `Ecuación \\eqref{${lbl}}`
+              insertText: buildRefInsertText(eqName, lbl, rf.eqStyle, true)
             };
           }
         } else if (b.type === 'table') {
@@ -3002,26 +3616,26 @@
               refKind: 'table',
               typeLabel: tableName,
               num: labelNum,
-              display: `${tableName} ${labelNum}`,
+              display: formatRefParts(tableName, labelNum, rf.tableStyle),
               cmd: `\\ref{${lbl}}`,
-              insertText: `${tableName} \\ref{${lbl}}`
+              insertText: buildRefInsertText(tableName, lbl, rf.tableStyle, false)
             };
           }
         } else if (b.type === 'image' || b.type === 'chart') {
           fig += 1;
           const labelNum = figBySec && sec > 0 ? `${sec}.${fig}` : `${fig}`;
-          blockNumMap[b.id] = { kind: 'figure', typeLabel: 'Figura', num: labelNum };
+          blockNumMap[b.id] = { kind: 'figure', typeLabel: figureName, num: labelNum };
           if (b.label && b.label.trim()) {
             const lbl = b.label.trim();
             refMap[lbl] = labelNum;
             refMetaMap[lbl] = {
               label: lbl,
               refKind: 'figure',
-              typeLabel: 'Figura',
+              typeLabel: figureName,
               num: labelNum,
-              display: `Figura ${labelNum}`,
+              display: formatRefParts(figureName, labelNum, rf.figureStyle),
               cmd: `\\ref{${lbl}}`,
-              insertText: `Figura \\ref{${lbl}}`
+              insertText: buildRefInsertText(figureName, lbl, rf.figureStyle, false)
             };
           }
         }
@@ -3039,6 +3653,7 @@
       const year = (ref.year || 's. f.').trim();
       const rawAuthor = (ref.author || '').trim();
       if (!rawAuthor) return `${key}, ${year}`;
+      if (ref.institutional) return `${rawAuthor}, ${year}`;
       const authors = rawAuthor.split(/\s+and\s+/i).map(a => a.trim()).filter(Boolean);
       const getSurname = (a) => a.includes(',') ? a.split(',')[0].trim() : (a.split(/\s+/).pop() || a);
       if (authors.length === 1) return `${getSurname(authors[0])}, ${year}`;
@@ -3136,7 +3751,7 @@
     }
 
     function getBlockLabel(b) {
-      return b.type === 'heading' ? `H${b.level}` : b.type === 'header' ? 'Encabezado' : b.type === 'paragraph' ? 'Párrafo' : b.type === 'equation' ? 'Ecuación' : b.type === 'table' ? 'Tabla' : b.type === 'chart' ? 'Gráfico' : b.type === 'image' ? 'Imagen' : 'Salto';
+      return b.type === 'heading' ? `H${b.level}` : b.type === 'header' ? 'Encabezado' : b.type === 'toc' ? 'Índice' : b.type === 'paragraph' ? 'Párrafo' : b.type === 'equation' ? 'Ecuación' : b.type === 'table' ? 'Tabla' : b.type === 'chart' ? 'Gráfico' : b.type === 'image' ? 'Imagen' : 'Salto';
     }
 
     function createInsertBetweenZone(insertIndex) {
@@ -3159,6 +3774,7 @@
           { icon: 'fa-table', label: 'Tabla', action: () => insertBlockAt(insertIndex, 'table') },
           { icon: 'fa-chart-column', label: 'Gráfico', action: () => insertBlockAt(insertIndex, 'chart') },
           { icon: 'fa-image', label: 'Imagen', action: () => triggerImageFileInput(insertIndex) },
+          { icon: 'fa-list-ol', label: 'Índice', action: () => insertBlockAt(insertIndex, 'toc') },
           { icon: 'fa-scissors', label: 'Salto', action: () => insertBlockAt(insertIndex, 'pagebreak') }
         ];
         opts.forEach(o => {
@@ -3185,20 +3801,22 @@
       if (tmPop && !tmPop.classList.contains('hidden') && !tmPop.contains(e.target) && tmBtn && !tmBtn.contains(e.target)) {
         tmPop.classList.add('hidden');
       }
-      // Cerrar menú de opciones de gráficos al hacer clic fuera del bloque del gráfico
-      let chartClosed = false;
-      docState.blocks.forEach(b => {
-        if (b.type === 'chart' && b.controlsOpen) {
-          const blockEl = document.querySelector(`[data-block-id="${b.id}"]`);
-          if (blockEl && !blockEl.contains(e.target)) {
-            b.controlsOpen = false;
-            chartClosed = true;
+      // Cerrar menú de opciones de gráficos solo si el clic fue fuera del bloque del gráfico
+      if (e.target && e.target.isConnected) {
+        let chartClosed = false;
+        docState.blocks.forEach(b => {
+          if (b.type === 'chart' && b.controlsOpen) {
+            const blockEl = document.querySelector(`[data-block-id="${b.id}"]`);
+            if (blockEl && !blockEl.contains(e.target)) {
+              b.controlsOpen = false;
+              chartClosed = true;
+            }
           }
+        });
+        if (chartClosed) {
+          compileDocument(false);
+          persistDocument();
         }
-      });
-      if (chartClosed) {
-        compileDocument(false);
-        persistDocument();
       }
       if (!e.ctrlKey && !e.metaKey && selectedBlockIds.size > 0) {
         const inMultiBar = e.target.closest && e.target.closest('#multiBlockBar');
@@ -3314,12 +3932,25 @@
         el.innerHTML = block.html !== undefined ? block.html : (block.text || '');
         block.html = el.innerHTML;
         renderKaTeXInElement(el);
+        const saveCaret = () => {
+          const sel = window.getSelection();
+          if (sel && sel.rangeCount > 0 && el.contains(sel.anchorNode)) {
+            const range = sel.getRangeAt(0);
+            const preCaretRange = range.cloneRange();
+            preCaretRange.selectNodeContents(el);
+            preCaretRange.setEnd(range.endContainer, range.endOffset);
+            lastFocusedParagraphId = block.id;
+            lastCaretOffset = preCaretRange.toString().length;
+          }
+        };
         el.addEventListener('focus', () => {
           lastFocusedParagraphId = block.id;
           if (el.classList.contains('is-compiled')) { el.classList.remove('is-compiled'); el.innerHTML = block.html || ''; setStatus('Editando...', 'editing'); }
         });
-        el.addEventListener('input', () => { block.html = el.innerHTML; persistDocument(); });
-        el.addEventListener('blur', () => { block.html = el.innerHTML; el.classList.add('is-compiled'); renderKaTeXInElement(el); persistDocument(); setStatus('Compilado ✓', 'ok'); });
+        el.addEventListener('mouseup', saveCaret);
+        el.addEventListener('keyup', saveCaret);
+        el.addEventListener('input', () => { block.html = el.innerHTML; saveCaret(); persistDocument(); });
+        el.addEventListener('blur', () => { saveCaret(); block.html = el.innerHTML; el.classList.add('is-compiled'); renderKaTeXInElement(el); persistDocument(); setStatus('Compilado ✓', 'ok'); });
         wrapper.appendChild(el);
       }
 
@@ -3358,6 +3989,26 @@
         ctrls.appendChild(kb);
         row.appendChild(ctrls);
         eqBox.appendChild(row);
+        if (block.numbered) {
+          const eqStyle = getEffectiveCaptionStyle(block);
+          const eqCap = document.createElement('div');
+          eqCap.className = `auto-caption-wrap ${eqStyle.layout === 'inline' ? 'inline-layout' : 'stacked-layout'}`;
+          const eqNumEl = document.createElement('span');
+          eqNumEl.className = 'auto-caption-num';
+          eqNumEl.textContent = `${getRefFormatSettings().eqName || 'Ecuación'} ${window._eqNumMap[block.id] || eqCounterObj.count}${eqStyle.layout === 'inline' ? '.' : ''}`;
+          applyTextStyleInline(eqNumEl, eqStyle.numBold, eqStyle.numItalic);
+          eqCap.appendChild(eqNumEl);
+
+          const eqTitleEl = document.createElement('span');
+          eqTitleEl.className = 'auto-caption-title';
+          eqTitleEl.contentEditable = 'true';
+          eqTitleEl.setAttribute('data-placeholder', 'Título de la ecuación (opcional)...');
+          eqTitleEl.innerText = block.title || '';
+          applyTextStyleInline(eqTitleEl, eqStyle.titleBold, eqStyle.titleItalic);
+          eqTitleEl.addEventListener('input', () => { block.title = eqTitleEl.innerText; persistDocument(); });
+          eqCap.appendChild(eqTitleEl);
+          eqBox.insertBefore(eqCap, row);
+        }
         const lblRow = document.createElement('div');
         lblRow.className = 'block-meta-controls flex items-center justify-end gap-1.5 font-sans text-[10px] text-zinc-500';
         lblRow.innerHTML = `<span>\\label{</span><input type="text" value="${escapeHtml(block.label || '')}" placeholder="eq:nombre" class="w-28 border border-zinc-300 rounded px-1.5 py-0.5 font-mono text-zinc-800 bg-white focus:outline-none" /><span>}</span>`;
@@ -3382,8 +4033,22 @@
           <button type="button" class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-800 hover:bg-blue-100 cursor-pointer" onclick="mergeSelectedTableCells('${block.id}')" title="Fusionar celdas marcadas con Ctrl+Clic">Fusionar sel.</button>
           <button type="button" class="px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 cursor-pointer" onclick="splitActiveTableCell('${block.id}')" title="Separar celda fusionada">Separar</button>
           <button type="button" class="px-2 py-0.5 rounded-lg bg-zinc-900 text-white hover:bg-zinc-700 cursor-pointer" onclick="pasteIntoTable('${block.id}')"><i class="fa-regular fa-paste mr-1"></i>Pegar datos</button>
+          <select data-role="global-table-style" class="px-2 py-0.5 rounded-lg bg-white text-zinc-900 border border-zinc-300 text-[10px] font-semibold cursor-pointer" title="Cambia la estética de todas las tablas">
+            <option value="classic" ${(docState.tableStyle || 'classic') === 'classic' ? 'selected' : ''}>Estilo: Clásica (cuadrícula)</option>
+            <option value="apa7" ${docState.tableStyle === 'apa7' ? 'selected' : ''}>Estilo: APA 7</option>
+            <option value="booktabs" ${docState.tableStyle === 'booktabs' ? 'selected' : ''}>Estilo: Booktabs (LaTeX)</option>
+            <option value="ieee" ${docState.tableStyle === 'ieee' ? 'selected' : ''}>Estilo: IEEE</option>
+            <option value="minimal" ${docState.tableStyle === 'minimal' ? 'selected' : ''}>Estilo: Minimalista</option>
+            <option value="striped" ${docState.tableStyle === 'striped' ? 'selected' : ''}>Estilo: Cebra</option>
+          </select>
           <span class="block-meta-controls ml-auto flex items-center gap-1 text-[10px] text-zinc-500">\\label{<input type="text" value="${escapeHtml(block.label || '')}" placeholder="tab:nombre" class="w-24 border border-zinc-300 rounded px-1.5 py-0.5 font-mono text-zinc-800 bg-white" />}</span>
         `;
+        ctrls.querySelector('[data-role="global-table-style"]').addEventListener('change', e => {
+          docState.tableStyle = e.target.value;
+          compileDocument(false);
+          persistDocument();
+          showToast(`Estilo de todas las tablas actualizado.`, 'info');
+        });
         ctrls.querySelector('input').addEventListener('input', e => { block.label = e.target.value.trim(); persistDocument(); });
         ctrls.querySelector('input').addEventListener('blur', () => compileDocument(false));
         wrap.appendChild(ctrls);
@@ -3397,7 +4062,7 @@
         rowInserters.className = 'table-row-inserters';
 
         const table = document.createElement('table');
-        const isApa7 = (docState.template?.stylePreset === 'apa7');
+        const activeTblStyle = docState.tableStyle || (docState.template?.stylePreset === 'apa7' ? 'apa7' : 'classic');
         const tMeta = window._blockNumMap?.[block.id];
         const tStyle = getEffectiveCaptionStyle(block);
         if (tMeta) {
@@ -3421,7 +4086,7 @@
           }
           wrap.appendChild(capDiv);
         }
-        table.className = isApa7 ? 'doc-table apa7-table' : 'doc-table';
+        table.className = activeTblStyle === 'classic' ? 'doc-table' : `doc-table style-${activeTblStyle}`;
 
         function registerCellHandlers(cellEl, rIdx, cIdx, arrRef) {
           cellEl.addEventListener('click', (e) => {
@@ -3682,20 +4347,54 @@
           });
 
           const rc = ctrls.querySelector('[data-role="rows-container"]');
+          rc.className = 'chart-excel-wrap max-h-48 overflow-y-auto custom-scroll';
+          const tblExcel = document.createElement('table');
+          tblExcel.className = 'chart-excel-table';
+          tblExcel.innerHTML = `<thead><tr><th>${block.chartType === 'scatter' ? 'X' : 'Etiqueta / Categoría'}</th><th style="width:110px;">${block.chartType === 'scatter' ? 'Y' : 'Valor'}</th><th style="width:32px;"></th></tr></thead><tbody></tbody>`;
+          const tbodyExcel = tblExcel.querySelector('tbody');
+
+          const applyExcelPaste = (startRow, text) => {
+            const lines = text.trim().split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (!lines.length) return;
+            pushHistorySnapshot();
+            lines.forEach((line, offset) => {
+              const cols = line.split(/\t|;/).length > 1 ? line.split(/\t|;/) : line.split(',');
+              const idx = startRow + offset;
+              const lbl = (cols[0] ?? '').trim();
+              const val = parseFloat((cols[1] ?? '').trim()) || 0;
+              if (idx < block.data.length) {
+                block.data[idx].label = lbl;
+                block.data[idx].y = val;
+              } else {
+                block.data.push({ label: lbl, y: val });
+              }
+            });
+            compileDocument(false);
+            persistDocument();
+            showToast(`Datos de Excel pegados (${lines.length} filas).`, 'success');
+          };
+
           (block.data || []).forEach((d, di) => {
-            const rr = document.createElement('div');
-            rr.className = 'flex items-center gap-1';
-            rr.innerHTML = `
-              <input type="text" value="${escapeHtml(d.label)}" placeholder="${block.chartType === 'scatter' ? 'X' : 'Etiqueta'}" class="flex-1 border border-zinc-300 rounded px-1.5 py-0.5 bg-white text-zinc-900" />
-              <input type="number" step="any" value="${d.y}" placeholder="Valor Y" class="w-24 border border-zinc-300 rounded px-1.5 py-0.5 bg-white text-zinc-900" />
-              <button type="button" class="text-rose-600 px-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td><input type="text" value="${escapeHtml(d.label)}" placeholder="${block.chartType === 'scatter' ? 'X' : 'Etiqueta'}" /></td>
+              <td><input type="number" step="any" value="${d.y}" placeholder="0" /></td>
+              <td class="text-center"><button type="button" class="text-rose-600 px-1.5 cursor-pointer" title="Eliminar fila"><i class="fa-solid fa-xmark"></i></button></td>
             `;
-            const ins = rr.querySelectorAll('input');
+            const ins = tr.querySelectorAll('input');
             ins[0].addEventListener('input', e => { d.label = e.target.value; updateChartSvgPreview(); persistDocument(); });
             ins[1].addEventListener('input', e => { d.y = parseFloat(e.target.value) || 0; updateChartSvgPreview(); persistDocument(); });
-            rr.querySelector('button').addEventListener('click', () => { block.data.splice(di, 1); compileDocument(false); persistDocument(); });
-            rc.appendChild(rr);
+            ins.forEach(inp => inp.addEventListener('paste', e => {
+              const txt = (e.clipboardData || window.clipboardData).getData('text');
+              if (txt && (txt.includes('\t') || txt.includes('\n') || txt.includes(';'))) {
+                e.preventDefault();
+                applyExcelPaste(di, txt);
+              }
+            }));
+            tr.querySelector('button').addEventListener('click', () => { block.data.splice(di, 1); compileDocument(false); persistDocument(); });
+            tbodyExcel.appendChild(tr);
           });
+          rc.appendChild(tblExcel);
         } else {
           ctrls.querySelector('[data-role="custom-latex"]').addEventListener('input', e => { block.customLatex = e.target.value; persistDocument(); });
         }
@@ -3724,8 +4423,17 @@
           if (cStyle.showTitle) {
             const titleEl = document.createElement('span');
             titleEl.className = 'auto-caption-title';
-            titleEl.textContent = block.title || '';
+            titleEl.contentEditable = 'true';
+            titleEl.setAttribute('data-placeholder', 'Título de la figura...');
+            titleEl.innerText = block.title || '';
             applyTextStyleInline(titleEl, cStyle.titleBold, cStyle.titleItalic);
+            titleEl.addEventListener('input', () => {
+              block.title = titleEl.innerText;
+              const titleInp = ctrls.querySelector('[data-role="title"]');
+              if (titleInp) titleInp.value = block.title;
+              updateChartSvgPreview();
+              persistDocument();
+            });
             figCap.appendChild(titleEl);
           }
           box.appendChild(figCap);
@@ -3810,6 +4518,10 @@
           freeEd.className = 'header-free-editor';
           freeEd.contentEditable = 'true';
           freeEd.innerHTML = block.freeHtml || '';
+          renderKaTeXInElement(freeEd);
+          freeEd.addEventListener('focus', () => {
+            freeEd.innerHTML = block.freeHtml || '';
+          });
           freeEd.addEventListener('input', () => { block.freeHtml = freeEd.innerHTML; persistDocument(); });
           freeEd.addEventListener('blur', () => { block.freeHtml = freeEd.innerHTML; renderKaTeXInElement(freeEd); persistDocument(); });
           contentBox.appendChild(freeEd);
@@ -3829,6 +4541,33 @@
           }
         }
         box.appendChild(contentBox);
+        wrapper.appendChild(box);
+      }
+
+      else if (block.type === 'toc') {
+        const box = document.createElement('div');
+        box.className = 'my-2 space-y-2';
+        const head = document.createElement('div');
+        head.className = 'flex items-center justify-between gap-2 border-b border-black pb-1';
+        const titleEl = document.createElement('h1');
+        titleEl.className = 'text-xl font-bold text-black m-0';
+        titleEl.contentEditable = 'true';
+        titleEl.textContent = block.title || 'Índice';
+        titleEl.addEventListener('input', () => { block.title = titleEl.textContent; persistDocument(); });
+        const lvlSel = document.createElement('select');
+        lvlSel.className = 'block-meta-controls text-[10px] font-sans border border-zinc-300 rounded px-1.5 py-0.5 bg-white text-zinc-800';
+        lvlSel.innerHTML = `<option value="1" ${Number(block.maxLevel) === 1 ? 'selected' : ''}>Solo H1</option><option value="2" ${Number(block.maxLevel || 2) === 2 ? 'selected' : ''}>H1 + H2</option><option value="3" ${Number(block.maxLevel) === 3 ? 'selected' : ''}>H1 + H2 + H3</option>`;
+        lvlSel.addEventListener('change', (e) => { block.maxLevel = parseInt(e.target.value, 10); compileDocument(false); persistDocument(); });
+        head.appendChild(titleEl);
+        head.appendChild(lvlSel);
+        box.appendChild(head);
+
+        const list = document.createElement('div');
+        list.className = 'toc-entries-container space-y-1 text-[0.94rem] leading-snug text-black';
+        list.setAttribute('data-toc-id', block.id);
+        list.setAttribute('data-toc-max-level', String(block.maxLevel || 2));
+        list.innerHTML = '<div class="text-xs italic text-zinc-500">Calculando páginas...</div>';
+        box.appendChild(list);
         wrapper.appendChild(box);
       }
 
@@ -3888,6 +4627,7 @@
 
       buildReferenceAndSectionMap();
       const eqCounterObj = { count: 0 };
+      const tocEntries = [];
       let pageNumber = 1;
       let current = createNewPageElement(pageNumber);
       wrapper.appendChild(current.page);
@@ -3923,6 +4663,28 @@
           current.content.appendChild(blockEl);
           current.content.appendChild(zoneEl);
         }
+        if (block.type === 'heading' && (block.text || '').trim()) {
+          tocEntries.push({ level: block.level || 1, text: block.text.trim(), page: pageNumber });
+        }
+      });
+
+      // Rellenar automáticamente todos los bloques de Índice con las páginas reales
+      document.querySelectorAll('.toc-entries-container').forEach(container => {
+        const maxLvl = parseInt(container.getAttribute('data-toc-max-level'), 10) || 2;
+        const items = tocEntries.filter(it => it.level <= maxLvl);
+        if (items.length === 0) {
+          container.innerHTML = '<div class="text-xs italic text-zinc-500">Agrega encabezados H1/H2/H3 para generar el índice automáticamente.</div>';
+          return;
+        }
+        container.innerHTML = items.map(it => {
+          const pad = it.level === 1 ? '0px' : it.level === 2 ? '18px' : '36px';
+          const weight = it.level === 1 ? 'font-bold' : 'font-normal';
+          return `<div class="flex items-baseline gap-2" style="padding-left:${pad};">
+            <span class="${weight} shrink-0 max-w-[78%] truncate">${escapeHtml(it.text)}</span>
+            <span class="flex-1 border-b border-dotted border-zinc-400"></span>
+            <span class="font-mono text-xs shrink-0">${it.page}</span>
+          </div>`;
+        }).join('');
       });
 
       const quickAdd = document.createElement('div');
@@ -3967,6 +4729,10 @@
         b.align = extra.align || 'left';
         b.border = extra.border || 'thick';
         b.freeHtml = extra.freeHtml || '<b>Título del trabajo</b><br>Nombre del estudiante';
+      }
+      else if (type === 'toc') {
+        b.title = extra.title || 'Índice';
+        b.maxLevel = extra.maxLevel || 2;
       }
       else if (type === 'image') { b.src = extra.src || ''; b.filename = extra.filename || getNextImageFilename('png'); b.caption = extra.caption || ''; b.width = extra.width || '0.75'; b.label = extra.label || ''; }
       return b;
@@ -4014,8 +4780,38 @@
     });
 
     // Selector rápido de referencias cruzadas y citas parentéticas (sin bug de escape \r)
+    let selectedMultiCiteKeys = [];
+
+    function updateRefMultiBar() {
+      const bar = document.getElementById('refPickerMultiBar');
+      const cnt = document.getElementById('refPickerMultiCount');
+      if (!bar || !cnt) return;
+      if (selectedMultiCiteKeys.length === 0) {
+        bar.classList.add('hidden');
+      } else {
+        bar.classList.remove('hidden');
+        cnt.textContent = `${selectedMultiCiteKeys.length} ${selectedMultiCiteKeys.length === 1 ? 'cita marcada' : 'citas marcadas'}`;
+      }
+    }
+
+    function insertSelectedMultiCites() {
+      if (selectedMultiCiteKeys.length === 0) return;
+      insertRefCommand(`\\cite{${selectedMultiCiteKeys.join(', ')}}`);
+      selectedMultiCiteKeys = [];
+      updateRefMultiBar();
+    }
+
     function openRefPickerModal() {
+      const rf = getRefFormatSettings();
+      const tn = document.getElementById('refFmtTableName'); if (tn) tn.value = rf.tableName;
+      const ts = document.getElementById('refFmtTableStyle'); if (ts) ts.value = rf.tableStyle;
+      const fn = document.getElementById('refFmtFigureName'); if (fn) fn.value = rf.figureName;
+      const fs = document.getElementById('refFmtFigureStyle'); if (fs) fs.value = rf.figureStyle;
+      const en = document.getElementById('refFmtEqName'); if (en) en.value = rf.eqName;
+      const es = document.getElementById('refFmtEqStyle'); if (es) es.value = rf.eqStyle;
       buildReferenceAndSectionMap();
+      selectedMultiCiteKeys = [];
+      updateRefMultiBar();
       const list = document.getElementById('refPickerList');
       list.innerHTML = '';
 
@@ -4024,12 +4820,12 @@
         const key = (r.key || '').trim();
         const formatted = formatSingleCitation(key);
         return {
+          key,
           refKind: 'cite',
-          typeLabel: 'Cita parentética',
+          typeLabel: 'Cita',
           display: formatted ? `(${formatted})` : key,
           cmd: `\\cite{${key}}`,
-          insertText: `\\cite{${key}}`,
-          subtitle: r.title || ''
+          insertText: `\\cite{${key}}`
         };
       });
 
@@ -4038,27 +4834,83 @@
         list.innerHTML = '<div class="text-xs opacity-60 italic py-4 text-center">No hay etiquetas \\label{...} ni citas BibTeX definidas en el documento.</div>';
       } else {
         allItems.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'w-full px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-900 flex items-center justify-between gap-2 text-xs transition';
+          if (item.refKind === 'cite') {
+            const chk = document.createElement('input');
+            chk.type = 'checkbox';
+            chk.className = 'rounded cursor-pointer shrink-0';
+            chk.title = 'Marcar para cita múltiple';
+            chk.addEventListener('change', (e) => {
+              e.stopPropagation();
+              if (chk.checked) {
+                if (!selectedMultiCiteKeys.includes(item.key)) selectedMultiCiteKeys.push(item.key);
+              } else {
+                selectedMultiCiteKeys = selectedMultiCiteKeys.filter(k => k !== item.key);
+              }
+              updateRefMultiBar();
+            });
+            row.appendChild(chk);
+          }
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'w-full text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-zinc-900 hover:text-white flex items-center justify-between gap-2 text-xs transition cursor-pointer';
+          btn.className = 'flex-1 min-w-0 text-left flex items-center justify-between gap-2 cursor-pointer bg-transparent border-none p-0 text-inherit';
           btn.innerHTML = `
             <div class="min-w-0">
               <div class="font-semibold truncate">${escapeHtml(item.display)}</div>
-              <div class="text-[10px] font-mono opacity-65 truncate">${escapeHtml(item.cmd)}</div>
+              <div class="text-[10px] font-mono opacity-70 truncate">${escapeHtml(item.cmd)}</div>
             </div>
-            <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-white/80 text-zinc-800 shrink-0">${escapeHtml(item.typeLabel)}</span>
+            <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-white text-zinc-800 shrink-0">${escapeHtml(item.typeLabel)}</span>
           `;
           btn.addEventListener('click', () => insertRefCommand(item.insertText));
-          list.appendChild(btn);
+          row.appendChild(btn);
+          list.appendChild(row);
         });
       }
       document.getElementById('refPickerModal').classList.remove('hidden');
     }
     function closeRefPickerModal() { document.getElementById('refPickerModal').classList.add('hidden'); }
+    function insertCommandAtSavedCursor(cmd) {
+      const target = docState.blocks.find(b => b.id === lastFocusedParagraphId && b.type === 'paragraph')
+        || [...docState.blocks].reverse().find(b => b.type === 'paragraph');
+      if (!target) return;
+
+      pushHistorySnapshot();
+      const el = document.querySelector(`[data-block-id="${target.id}"] .doc-paragraph`);
+      if (el && lastCaretOffset !== null && target.id === lastFocusedParagraphId) {
+        if (el.classList.contains('is-compiled')) {
+          el.classList.remove('is-compiled');
+          el.innerHTML = target.html || '';
+        }
+        // Recorrer los nodos de texto para encontrar el carácter exacto
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+        let charCount = 0;
+        let node;
+        let inserted = false;
+        while ((node = walker.nextNode())) {
+          const nextCount = charCount + node.nodeValue.length;
+          if (lastCaretOffset <= nextCount) {
+            const localPos = Math.max(0, lastCaretOffset - charCount);
+            const before = node.nodeValue.slice(0, localPos);
+            const after = node.nodeValue.slice(localPos);
+            node.nodeValue = `${before} ${cmd}${after}`;
+            lastCaretOffset += cmd.length + 1;
+            inserted = true;
+            break;
+          }
+          charCount = nextCount;
+        }
+        target.html = inserted ? el.innerHTML : (target.html || '') + ` ${cmd}`;
+      } else {
+        target.html = (target.html || '') + ` ${cmd}`;
+      }
+      compileDocument(false);
+      persistDocument();
+    }
+
     function insertRefCommand(cmd) {
       copyTextFallback(cmd, `${cmd} copiado e insertado.`);
-      const target = docState.blocks.find(b => b.id === lastFocusedParagraphId && b.type === 'paragraph') || [...docState.blocks].reverse().find(b => b.type === 'paragraph');
-      if (target) { pushHistorySnapshot(); target.html = (target.html || '') + ` ${cmd}`; compileDocument(false); persistDocument(); }
+      insertCommandAtSavedCursor(cmd);
       closeRefPickerModal();
     }
 
@@ -4142,7 +4994,13 @@
         if (isApa7) tex += `\\usepackage{booktabs}\n`;
         if (hasRefs) tex += `\\usepackage{${bibStyle}}\n`;
         if (docState.font?.name) tex += `% Tipografía visual en LaTeX Studio: ${docState.font.name}\n`;
-        if (tpl?.latex?.extraPreamble) tex += `${tpl.latex.extraPreamble}\n`;
+        const cleanExtra = (tpl?.latex?.extraPreamble || '')
+          .replace(/\\numberwithin\{(equation|table|figure)\}\{section\}\s*\n?/g, '')
+          .trim();
+        if (cleanExtra) tex += `${cleanExtra}\n`;
+        if (tpl?.numberingMode === 'section') {
+          tex += `\\numberwithin{equation}{section}\n\\numberwithin{table}{section}\n\\numberwithin{figure}{section}\n`;
+        }
         tex += `\n\\begin{document}\n`;
 
         if (tpl?.header?.enabled && Array.isArray(tpl.fields) && tpl.fields.length) {
@@ -4183,7 +5041,8 @@
           if (b.caption?.trim()) tex += `  \\caption{${escapeLatexPreservingMath(b.caption.trim())}}\n`;
           if (b.label) tex += `  \\label{${b.label}}\n`;
           tex += `\\end{figure}\n`;
-        } else if (b.type === 'pagebreak') tex += `\n\\newpage\n`;
+        } else if (b.type === 'toc') tex += `\n\\tableofcontents\n`;
+        else if (b.type === 'pagebreak') tex += `\n\\newpage\n`;
       });
 
       if (!isChap) { if (hasRefs) tex += `\n\\bibliographystyle{${bibStyle}}\n\\bibliography{bibliografia}\n`; tex += `\n\\end{document}\n`; }
@@ -4309,7 +5168,7 @@
     function saveReferenceFromForm() {
       const key = document.getElementById('refKey').value.trim().replace(/\s+/g, '');
       if (!key) { showToast('Escribe una clave.', 'warning'); return; }
-      const obj = { key, type: document.getElementById('refType').value, author: document.getElementById('refAuthor').value.trim(), title: document.getElementById('refTitle').value.trim(), year: document.getElementById('refYear').value.trim(), journal: document.getElementById('refJournal').value.trim(), volume: document.getElementById('refVolume').value.trim(), number: document.getElementById('refNumber').value.trim(), pages: document.getElementById('refPages').value.trim(), doi: document.getElementById('refDoi').value.trim(), url: document.getElementById('refUrl').value.trim() };
+      const obj = { key, type: document.getElementById('refType').value, author: document.getElementById('refAuthor').value.trim(), institutional: !!document.getElementById('refInstitutional')?.checked, title: document.getElementById('refTitle').value.trim(), year: document.getElementById('refYear').value.trim(), journal: document.getElementById('refJournal').value.trim(), volume: document.getElementById('refVolume').value.trim(), number: document.getElementById('refNumber').value.trim(), pages: document.getElementById('refPages').value.trim(), doi: document.getElementById('refDoi').value.trim(), url: document.getElementById('refUrl').value.trim() };
       if (editingRefIndex >= 0) docState.references[editingRefIndex] = obj; else docState.references.push(obj);
       resetRefForm(); renderReferencesList(); persistDocument(); showToast(`Referencia "${key}" guardada.`, 'success');
     }
@@ -4319,6 +5178,12 @@
       document.getElementById('refFormTitle').textContent = `Editando: ${r.key}`;
       document.getElementById('refCancelEditBtn').classList.remove('hidden');
       ['Key', 'Type', 'Author', 'Title', 'Year', 'Journal', 'Volume', 'Number', 'Pages', 'Doi', 'Url'].forEach(k => { document.getElementById('ref' + k).value = r[k.toLowerCase()] || ''; });
+      const instChk = document.getElementById('refInstitutional');
+      if (instChk) instChk.checked = !!r.institutional;
+      const formTitle = document.getElementById('refFormTitle');
+      if (formTitle) formTitle.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const keyInput = document.getElementById('refKey');
+      if (keyInput) keyInput.focus({ preventScroll: true });
     }
     function resetRefForm() {
       editingRefIndex = -1;
@@ -4330,8 +5195,7 @@
     function insertCitationIntoEditor(key) {
       const cmd = `\\cite{${key}}`;
       copyTextFallback(cmd, `${cmd} copiado e insertado.`);
-      const t = docState.blocks.find(b => b.id === lastFocusedParagraphId && b.type === 'paragraph') || [...docState.blocks].reverse().find(b => b.type === 'paragraph');
-      if (t) { pushHistorySnapshot(); t.html = (t.html || '') + ` ${cmd}`; compileDocument(false); persistDocument(); }
+      insertCommandAtSavedCursor(cmd);
     }
     document.getElementById('bibFileInput').addEventListener('change', (e) => {
       const f = e.target.files[0]; if (!f) return;
@@ -4455,8 +5319,7 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       try {
-        if (localStorage.getItem(STORAGE_KEY_DARK) === '1') applyDarkMode(true);
-        applyColorTheme(localStorage.getItem(STORAGE_KEY_THEME) || 'mono');
+        tzInitControls();
         if (localStorage.getItem(STORAGE_KEY_SIDEBAR) === '0') document.getElementById('leftSidebar').classList.add('hidden');
       } catch (e) {}
       applyDocumentFont(docState.font);
