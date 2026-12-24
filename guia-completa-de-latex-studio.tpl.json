@@ -33,12 +33,16 @@
       "11pt",
       "letterpaper"
     ],
-    "margins": "2.2cm",
+    "margins": {
+      "top": "2.2cm",
+      "bottom": "2.2cm",
+      "left": "2.2cm",
+      "right": "2.2cm"
+    },
     "lineHeight": 1.6,
     "language": "spanish",
     "packages": [
-      "amsmath",
-      "amssymb",
+      "amsmath,amssymb",
       "graphicx",
       "float",
       "booktabs",
@@ -58,7 +62,7 @@
       "type": "text",
       "visible": true,
       "default": "Guía Completa de Uso",
-      "value": "Guía de Uso"
+      "value": "Guía Completa de Uso"
     },
     {
       "key": "autor",
@@ -83,13 +87,377 @@
       "visible": false,
       "default": "no_visible",
       "value": "no_visible"
+    }
+  ],
+  "starterBlocks": [
+    {
+      "type": "header",
+      "mode": "structured",
+      "columns": 2,
+      "align": "left",
+      "border": "thick",
+      "freeHtml": ""
     },
     {
-      "key": "version",
-      "label": "Versión",
-      "type": "text",
-      "default": "",
-      "value": "10"
+      "type": "header",
+      "mode": "free",
+      "columns": 1,
+      "align": "center",
+      "border": "thin",
+      "freeHtml": "<b>Guía Completa de LaTeX Studio</b><br><i>Manual interactivo de referencia con múltiples ejemplos por opción</i>"
+    },
+    {
+      "type": "toc",
+      "title": "Índice automático",
+      "maxLevel": 2
+    },
+    {
+      "type": "paragraph",
+      "html": "<i>Este índice se recalcula automáticamente con las páginas reales cada vez que compilas (<b>Ctrl+Enter</b> o clic en los bordes grises). Puedes elegir entre Solo H1, H1 + H2 o H1 + H2 + H3.</i>"
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "1. Encabezados y campos dinámicos"
+    },
+    {
+      "type": "paragraph",
+      "html": "El bloque <b>Encab.</b> permite insertar un encabezado en cualquier parte del documento. Cuando existe al menos un bloque de encabezado, el encabezado fijo de la página 1 se oculta automáticamente para evitar duplicados."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Ejemplo A: Modo botones (1 columna, centrado, sin línea)"
+    },
+    {
+      "type": "header",
+      "mode": "structured",
+      "columns": 1,
+      "align": "center",
+      "border": "none",
+      "freeHtml": ""
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Ejemplo B: Modo libre (texto enriquecido con KaTeX)"
+    },
+    {
+      "type": "header",
+      "mode": "free",
+      "columns": 1,
+      "align": "right",
+      "border": "thick",
+      "freeHtml": "<b>Laboratorio de Química Analítica</b><br>Dilución estándar ($c_1 V_1 = c_2 V_2$)"
+    },
+    {
+      "type": "paragraph",
+      "html": "En la pestaña <b>Plant.</b>, cada campo dinámico tiene un checkbox de visibilidad y un selector de tipo (<b>Texto</b> o <b>Fecha</b>). Los campos ocultos no se imprimen en la hoja, pero siguen funcionando dentro del <b>Patrón de archivo</b> (por ejemplo, <code>guia_latex_studio_{autor}</code>)."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "2. Interfaz Tecnozen, paletas, zoom y atajos configurables"
+    },
+    {
+      "type": "paragraph",
+      "html": "La barra superior fija agrupa las vistas <b>Hoja</b>, <b>LaTeX .tex</b>, <b>BibTeX</b> y <b>JSON</b>, junto con el zoom nativo (sin saltos bruscos), el selector de <b>modo claro / oscuro</b>, las <b>10 paletas de color</b> (Rojo, Naranja, Amarillo, Verde, Cian, Azul, Violeta, Rosa, Dorado y Monocromo), el botón para pausar/reanudar los <b>destellos del fondo</b> y el acceso directo al modal de <b>Atajos de teclado</b>. La hoja blanca permanece aislada en blanco y negro estricto para una vista fiel a PDF."
+    },
+    {
+      "type": "table",
+      "label": "tab:atajos",
+      "title": "Atajos de teclado configurables por defecto",
+      "note": "Todas las combinaciones se pueden editar desde el ícono de teclado en la barra superior.",
+      "headers": ["Acción", "Combinación por defecto", "Descripción"],
+      "rows": [
+        ["Compilar y paginar", "Ctrl+Enter", "Renderiza KaTeX, referencias, índice y páginas."],
+        ["Guardar en navegador", "Ctrl+S", "Guarda el documento en localStorage con hora."],
+        ["Insertar párrafo", "Alt+P", "Añade un nuevo bloque de párrafo."],
+        ["Insertar ecuación", "Alt+E", "Añade un campo visual MathLive."],
+        ["Insertar tabla", "Alt+T", "Añade una tabla editable."],
+        ["Insertar gráfico", "Alt+G", "Añade un bloque de gráfico SVG/TikZ."],
+        ["Insertar encabezado", "Alt+H", "Añade un bloque de encabezado dual."],
+        ["Deshacer / Rehacer", "Ctrl+Z / Ctrl+Y", "Revierte o recupera cambios de bloques."],
+        ["Cerrar / salir", "Esc", "Cierra menús, limpia selección y sale de Vista PDF."]
+      ]
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "3. Edición de texto, formato enriquecido y bloques"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Ejemplo de encabezado nivel 2 (H2)"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Ejemplo de encabezado nivel 3 (H3)"
+    },
+    {
+      "type": "paragraph",
+      "html": "Los párrafos admiten <b>negrita</b>, <i>cursiva</i>, <u>subrayado</u> y combinaciones como <b><i>negrita cursiva</i></b>. Para superíndices, subíndices y fórmulas científicas en línea usa notación LaTeX: $E = mc^2$, $x_2$, $R^2$, $\\text{KMnO}_4$, $\\text{H}_2\\text{SO}_4$ y $\\text{cm}^{-1}$."
+    },
+    {
+      "type": "paragraph",
+      "html": "<ul><li><b>Botón + entre bloques:</b> pasa el cursor entre dos bloques para insertar uno nuevo en esa posición exacta.</li><li><b>Arrastrar y soltar:</b> mueve cualquier bloque desde el ícono <code>⋮⋮</code> de su barra flotante.</li><li><b>Selección múltiple (Ctrl+Clic):</b> selecciona varios bloques a la vez para subirlos, bajarlos, duplicarlos o eliminarlos en lote.</li></ul>"
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "4. Ecuaciones matemáticas y químicas (MathLive + KaTeX)"
+    },
+    {
+      "type": "paragraph",
+      "html": "Las ecuaciones numeradas muestran un <b>título editable directamente</b> junto a su numeración automática (<code>Ecuación 1</code>, <code>Ecuación 2</code>, etc.) y permiten asignar <code>\\label{eq:...}</code> para citarlas con <code>\\eqref{...}</code>: véanse Ecuación \\eqref{eq:cuadratica}, Ecuación \\eqref{eq:integral} y Ecuación \\eqref{eq:redox}."
+    },
+    {
+      "type": "equation",
+      "title": "Fórmula general cuadrática",
+      "latex": "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}",
+      "numbered": true,
+      "label": "eq:cuadratica"
+    },
+    {
+      "type": "equation",
+      "title": "Teorema fundamental del cálculo",
+      "latex": "\\int_{a}^{b} f(x)\\,dx = F(b) - F(a)",
+      "numbered": true,
+      "label": "eq:integral"
+    },
+    {
+      "type": "equation",
+      "title": "Semirreacción de reducción del ion permanganato",
+      "latex": "\\mathrm{MnO}_4^- + 8\\mathrm{H}^+ + 5e^- \\rightarrow \\mathrm{Mn}^{2+} + 4\\mathrm{H}_2\\mathrm{O}",
+      "numbered": true,
+      "label": "eq:redox"
+    },
+    {
+      "type": "paragraph",
+      "html": "Ejemplo de ecuación en bloque <b>no numerada</b> (matriz):"
+    },
+    {
+      "type": "equation",
+      "title": "",
+      "latex": "\\mathbf{A} = \\begin{pmatrix} a_{11} & a_{12} \\\\ a_{21} & a_{22} \\end{pmatrix}",
+      "numbered": false,
+      "label": ""
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "5. Tablas avanzadas, fusión de celdas y 5 estilos globales"
+    },
+    {
+      "type": "paragraph",
+      "html": "En el menú de cualquier tabla puedes cambiar la estética global de <b>todas las tablas</b> del documento entre <b>Clásica (cuadrícula)</b> y 5 formatos famosos: <b>APA 7</b>, <b>Booktabs (LaTeX)</b>, <b>IEEE</b>, <b>Minimalista</b> y <b>Cebra</b>. Además, los títulos se editan directamente en la hoja, soportan <b>Tab</b> / <b>Shift+Tab</b>, botones <b>+</b> en los bordes, pegado desde Excel/Sheets y fusión de celdas (<code>colspan</code> / <code>rowspan</code>)."
+    },
+    {
+      "type": "table",
+      "label": "tab:fusion",
+      "title": "Ejemplo con celdas fusionadas (1 línea, número en negrita y título en cursiva)",
+      "note": "Elaboración propia. En LaTeX se exporta automáticamente con multirow y multicolumn.",
+      "captionStyle": {
+        "showTitle": true,
+        "layout": "inline",
+        "numBold": true,
+        "numItalic": false,
+        "titleBold": false,
+        "titleItalic": true,
+        "noteLabel": "Nota.",
+        "noteBold": false,
+        "noteItalic": true,
+        "noteBodyBold": false,
+        "noteBodyItalic": false
+      },
+      "headers": [
+        { "text": "Muestra", "colspan": 1, "rowspan": 1 },
+        { "text": "Resultados experimentales", "colspan": 2, "rowspan": 1 },
+        { "text": "", "colspan": 1, "rowspan": 1, "hidden": true }
+      ],
+      "rows": [
+        [
+          { "text": "Solución A", "colspan": 1, "rowspan": 2 },
+          "Absorbancia ($A$)",
+          "$0.425$"
+        ],
+        [
+          { "text": "", "colspan": 1, "rowspan": 1, "hidden": true },
+          "Concentración ($C$)",
+          "$2.5 \\times 10^{-3}\\text{ M}$"
+        ]
+      ]
+    },
+    {
+      "type": "table",
+      "label": "tab:sin_nota",
+      "title": "Ejemplo en 2 líneas sin nota (la etiqueta Nota. se oculta en Vista PDF)",
+      "note": "",
+      "captionStyle": {
+        "showTitle": true,
+        "layout": "stacked",
+        "numBold": true,
+        "numItalic": false,
+        "titleBold": false,
+        "titleItalic": true,
+        "noteLabel": "Nota.",
+        "noteBold": false,
+        "noteItalic": true,
+        "noteBodyBold": false,
+        "noteBodyItalic": false
+      },
+      "headers": ["Parámetro", "Valor", "Unidad"],
+      "rows": [
+        ["Temperatura", "$25.0$", "$^\\circ\\text{C}$"],
+        ["Presión", "$1.00$", "$\\text{atm}$"]
+      ]
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "6. Gráficos integrados con tabla tipo Excel"
+    },
+    {
+      "type": "paragraph",
+      "html": "Pulsa <b>Editar gráfico</b> sobre cualquier gráfico (o el ícono de ajustes en su barra flotante) para abrir la <b>tabla tipo Excel</b> donde puedes escribir o pegar rangos directamente con <b>Ctrl+V</b> desde Excel o Google Sheets. Los títulos de cada figura también se editan directamente en la hoja: Figura \\ref{fig:barras}, Figura \\ref{fig:dispersion} y Figura \\ref{fig:circular}."
+    },
+    {
+      "type": "chart",
+      "chartType": "bar",
+      "title": "Rendimiento por método experimental",
+      "xLabel": "Método",
+      "yLabel": "Rendimiento (%)",
+      "linearize": false,
+      "pieLabelMode": "both",
+      "highlightSlice": -1,
+      "controlsOpen": true,
+      "label": "fig:barras",
+      "data": [
+        { "label": "M1", "y": 78.4 },
+        { "label": "M2", "y": 85.1 },
+        { "label": "M3", "y": 91.6 },
+        { "label": "M4", "y": 88.2 }
+      ],
+      "customLatex": ""
+    },
+    {
+      "type": "chart",
+      "chartType": "scatter",
+      "title": "Curva de calibración linealizada",
+      "xLabel": "Concentración (mg/L)",
+      "yLabel": "Absorbancia",
+      "linearize": true,
+      "pieLabelMode": "both",
+      "highlightSlice": -1,
+      "controlsOpen": false,
+      "label": "fig:dispersion",
+      "data": [
+        { "label": "1", "y": 0.12 },
+        { "label": "2", "y": 0.25 },
+        { "label": "3", "y": 0.37 },
+        { "label": "4", "y": 0.49 },
+        { "label": "5", "y": 0.62 }
+      ],
+      "customLatex": ""
+    },
+    {
+      "type": "chart",
+      "chartType": "pie",
+      "title": "Distribución de componentes (valor y porcentaje)",
+      "xLabel": "",
+      "yLabel": "",
+      "linearize": false,
+      "pieLabelMode": "both",
+      "highlightSlice": 0,
+      "controlsOpen": false,
+      "label": "fig:circular",
+      "data": [
+        { "label": "Solvente", "y": 65 },
+        { "label": "Soluto A", "y": 20 },
+        { "label": "Soluto B", "y": 10 },
+        { "label": "Otros", "y": 5 }
+      ],
+      "customLatex": ""
+    },
+    {
+      "type": "chart",
+      "chartType": "latex",
+      "title": "Diagrama TikZ personalizado",
+      "xLabel": "",
+      "yLabel": "",
+      "linearize": false,
+      "pieLabelMode": "both",
+      "highlightSlice": -1,
+      "controlsOpen": false,
+      "label": "fig:tikz",
+      "data": [],
+      "customLatex": "\\begin{figure}[H]\n  \\centering\n  \\begin{tikzpicture}\n    \\begin{axis}[width=0.75\\textwidth, height=5cm, xlabel=$x$, ylabel=$y$, grid=major]\n      \\addplot[domain=-2:2, samples=50, thick, black] {x^2};\n    \\end{axis}\n  \\end{tikzpicture}\n  \\caption{Parábola $y = x^2$ generada con código TikZ.}\n  \\label{fig:tikz}\n\\end{figure}"
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "7. Imágenes, referencias cruzadas y citas BibTeX"
+    },
+    {
+      "type": "paragraph",
+      "html": "Para añadir una imagen, usa el botón <b>Imagen</b> de la cinta superior o pega una captura con <b>Ctrl+V</b>. Podrás ajustar su ancho (<code>20%</code> a <code>100%</code>), escribir un pie de figura con KaTeX y definir su etiqueta <code>\\label{fig:...}</code>."
+    },
+    {
+      "type": "paragraph",
+      "html": "Con el botón <b>Ref.</b> puedes insertar referencias cruzadas sin errores tipográficos y personalizar si se muestran como <code>Tabla 1</code>, <code>Tabla (1)</code> o <code>(Tabla 1)</code>. Ejemplos: Ecuación \\eqref{eq:cuadratica}, Tabla \\ref{tab:atajos}, Tabla \\ref{tab:fusion} y Figura \\ref{fig:barras}."
+    },
+    {
+      "type": "paragraph",
+      "html": "En la pestaña <b>Citas</b> puedes crear referencias manualmente o importar un archivo <code>.bib</code>. Al insertar <code>\\cite{clave}</code> en un párrafo, la Hoja la renderiza automáticamente en formato autor-fecha (1 autor, 2 autores, 3 o más autores con <i>et al.</i> o autor institucional)."
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "8. Exportación, importación y solución de problemas"
+    },
+    {
+      "type": "table",
+      "label": "tab:archivos",
+      "title": "Resumen rápido de qué archivo se carga en cada pestaña",
+      "note": "Si el editor muestra el error «El JSON debe incluir blocks», estás cargando una plantilla (.tpl.json) en Archivo en lugar de Plant.",
+      "headers": ["Tipo de archivo", "Propiedad clave", "Dónde se carga", "Botón exacto"],
+      "rows": [
+        ["Proyecto completo (.json)", "\"blocks\": [...]", "Pestaña Archivo", "Cargar / Editar JSON → Aplicar JSON"],
+        ["Plantilla (.tpl.json)", "\"starterBlocks\": [...]", "Pestaña Plant.", "Importar .tpl.json"],
+        ["Proyecto empaquetado (.zip)", "proyecto.json + imagenes/", "Pestaña Archivo", "Abrir / Importar .zip"],
+        ["Bibliografía (.bib)", "@article / @book / @misc", "Pestaña Citas", "Importar .bib"],
+        ["Fuente local (.ttf/.otf/.woff2)", "Archivo binario de fuente", "Pestaña Fuentes", "Elegir archivo"]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "html": "<ul><li><b>Un cambio no se refleja en la página:</b> haz una recarga forzada con <b>Ctrl+F5</b> (o <b>Ctrl+Shift+R</b>) para limpiar el caché del navegador.</li><li><b>Aparece <code>[?]</code> en una cita o referencia:</b> verifica que la clave de <code>\\cite{...}</code> exista en <b>Citas</b> o que el <code>\\label{...}</code> coincida exactamente con <code>\\ref{...}</code> / <code>\\eqref{...}</code>.</li><li><b>Cambiar la estética de las tablas:</b> usa el selector de estilo dentro del menú de cualquier tabla (<b>Clásica</b>, <b>APA 7</b>, <b>Booktabs</b>, <b>IEEE</b>, <b>Minimalista</b> o <b>Cebra</b>) o define <code>\"tableStyle\"</code> en la raíz del JSON.</li><li><b>No se ven los datos editables del gráfico:</b> haz clic en <b>Editar gráfico</b> arriba a la derecha del gráfico para desplegar la tabla tipo Excel.</li></ul>"
     }
   ]
 }
