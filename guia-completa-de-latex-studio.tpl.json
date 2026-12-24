@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "1.0",
+  "id": "guia-completa-de-latex-studio",
+  "name": "Guía Completa de LaTeX Studio",
+  "category": "Guía / Referencia",
+  "description": "Manual interactivo completo actualizado con estética tecnozen, 10 paletas, estilos globales de tablas, títulos editables en tablas/figuras/ecuaciones, tabla tipo Excel para gráficos, índice automático, referencias BibTeX y solución de problemas.",
+  "filenamePattern": "guia_latex_studio_{autor}",
+  "mode": "document",
+  "stylePreset": "standard",
+  "numberingMode": "independent",
+  "captionStyle": {
+    "showTitle": true,
+    "layout": "stacked",
+    "numBold": true,
+    "numItalic": false,
+    "titleBold": false,
+    "titleItalic": true,
+    "noteLabel": "Nota.",
+    "noteBold": false,
+    "noteItalic": true,
+    "noteBodyBold": false,
+    "noteBodyItalic": false
+  },
+  "font": {
+    "name": "Georgia",
+    "family": "'Georgia', 'Times New Roman', serif",
+    "source": "system",
+    "query": ""
+  },
+  "latex": {
+    "documentClass": "article",
+    "options": [
+      "11pt",
+      "letterpaper"
+    ],
+    "margins": "2.2cm",
+    "lineHeight": 1.6,
+    "language": "spanish",
+    "packages": [
+      "amsmath",
+      "amssymb",
+      "graphicx",
+      "float",
+      "booktabs",
+      "multirow"
+    ],
+    "bibStyle": "apacite",
+    "extraPreamble": ""
+  },
+  "header": {
+    "enabled": true,
+    "layout": "compact-grid"
+  },
+  "fields": [
+    {
+      "key": "titulo",
+      "label": "Documento",
+      "type": "text",
+      "visible": true,
+      "default": "Guía Completa de Uso",
+      "value": "Guía de Uso"
+    },
+    {
+      "key": "autor",
+      "label": "Autor",
+      "type": "text",
+      "visible": true,
+      "default": "Equipo",
+      "value": "jsartito"
+    },
+    {
+      "key": "fecha",
+      "label": "Fecha",
+      "type": "date",
+      "visible": true,
+      "default": "2026-12-23",
+      "value": "2026-12-23"
+    },
+    {
+      "key": "nota_interna",
+      "label": "Etiqueta interna",
+      "type": "text",
+      "visible": false,
+      "default": "no_visible",
+      "value": "no_visible"
+    },
+    {
+      "key": "version",
+      "label": "Versión",
+      "type": "text",
+      "default": "",
+      "value": "10"
+    }
+  ]
+}
